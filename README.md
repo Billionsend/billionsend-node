@@ -2,7 +2,7 @@
 
 The official Node.js and TypeScript client for the [BillionSend](https://billionsend.com) email API: send email, run inboxes for people and agents, stream inbox events, verify webhooks, and manage domains, contacts and broadcasts.
 
-- A method for each of the 193 operations of the BillionSend API, typed from a snapshot of its OpenAPI document (see [API coverage](#api-coverage)).
+- A method for each of the 243 operations of the BillionSend API, typed from a snapshot of its OpenAPI document (see [API coverage](#api-coverage)).
 - Results as `{ data, error, headers }`: methods never throw. Errors are classes you can tell apart with `instanceof`.
 - Safe sends: every send carries an `Idempotency-Key`, so retries after a timeout never send twice.
 - Async iterators for every list and for live inbox events, with automatic resume.
@@ -267,32 +267,36 @@ Every method takes a last `options` argument with `signal`, `headers`, `timeoutM
 | --- | --- |
 | `emails` | send, batch, list, get, update, cancel, delete, insights, share, unshare, `metrics` (the time series; `metrics.links`, `metrics.countries`, `metrics.clients`), `attachments` (list, get) |
 | `emails.receiving` | received mail: list, get, delete, reply, forward, `attachments` (list, get, text) |
-| `domains` | create, list, get, update, delete, verify, `claims` (create, get, verify), `unsubscribePage.logo` (upload, delete) |
+| `domains` | create, list, get, update, delete, verify, connect, `forge` (enable), `claims` (create, get, verify), `unsubscribePage.logo` (upload, delete) |
 | `brand` | get, update, `logo` (upload, delete) |
 | `apiKeys` | create, list, update, delete |
-| `contacts` | create, list, get, update, delete, preferences link, `batch` (create, get, remove), `imports` (create, list, get), `topics` (list, update), `segments` (list, add, remove) |
+| `contacts` | create, list, get, update, delete, preferences link, `unreachable` (remove), `batch` (create, get, remove), `imports` (create, list, get), `topics` (list, update), `segments` (list, add, remove) |
 | `audiences.contacts` | contacts addressed through an audience: create, get, update, delete |
 | `contactProperties`, `segments`, `topics` | create, list, get, update, delete (segment contacts under `segments.contacts`) |
-| `broadcasts` | create, list, get, update, delete, send, duplicate, cancel, recipients, clickedLinks |
+| `broadcasts` | create, list, get, update, delete, send, duplicate, cancel, pause, resume, unschedule, test, recipients, clickedLinks |
 | `broadcastGroups` | create, list, get, update, remove, send, cancel (one message from several sending domains) |
-| `templates` | create, list, get, update, delete, publish, duplicate |
-| `webhooks` | create, list, get, update, delete, rotateSigningSecret, `events` (list, get, replay, `attempts.list`) |
+| `templates` | create, list, get, update, delete, publish, duplicate, `versions` (restore) |
+| `webhooks` | create, list, get, update, delete, rotateSigningSecret, test, `events` (list, get, replay, `attempts.list`) |
 | `suppressions` | create, list, get, delete, `batch` add / remove; an entry is one address or a whole domain (`kind`, `domain`, `removable`; `email` is `null` on a domain entry) |
 | `unsubscribes` | create, list |
 | `verifications` | availability, estimate, create, list, get |
 | `usage`, `deliverability` | get |
-| `events` | custom events: create, list, get, update, remove, send |
-| `automations` | create, list, get, update, remove, validate, duplicate, simulate, stop, metrics, `runs` (list, get, cancel) |
+| `events` | custom events: create, list, get, update, remove, send; `inbox` (replay, replayDead) for the inbox event log |
+| `automations` | create, list, get, update, remove, validate, duplicate, simulate, stop, metrics, `runs` (list, get, cancel, retry, retryFailed) |
 | `logs` | list, get |
 | `oauthGrants` | list, revoke |
-| `inboxes` | create, list, get, update, delete, send, `agent` (get, update), `safety`, `labels`, `threads` (list, get, update, delete, search, `labels`, `emails`: list, get, reply, forward), `quarantine` (list, release), `codes` (latest), `drafts` (create, list, get, update, delete, send, reject), `events` (stream, streamInbox) |
-| `agent` | signup, status, claimEmail |
+| `inboxes` | create, list, get, update, delete, send, `agent` (get, update), `safety`, `labels`, `threads` (list, get, update, delete, search, assign, `labels`, `emails`: list, get, reply, forward), `quarantine` (list, release), `codes` (latest), `drafts` (create, list, get, update, delete, send, reject), `forwardAddresses` (list, create, sendConfirmation, delete), `filters` (set), `webhook` (set), `messages` (import), `events` (stream, streamInbox) |
+| `agent` | signup, status, claimEmail, `billing` (get, subscribe, payInvoice, cancel) |
+| `billing` | get, `plans` (list), `plan` (change), `overage` (set), `addons` (set), `subscription` (cancel, resume), `portal` (create), `invoices` (list, listAll) |
+| `team` | get, update, `members` (list, update, remove), `invitations` (list, create, revoke, sendAgain) |
+| `notifications` | get, `preferences` (set), `addresses` (add, sendAgain, remove) |
+| `exports` | create, get |
 
 Method names are camelCase; request and response fields keep the API's snake_case names. All request and response types are exported, named after the API's schemas (`SendEmailRequest`, `Inbox`, …).
 
 ## API coverage
 
-Every operation of the API's OpenAPI document has its method: the 193 `operationId`s are the methods' dotted paths (`emails.send`, `inboxes.threads.emails.reply`). The types are generated from `openapi/api.openapi.json`, the snapshot taken for version 0.4.0, so they follow that snapshot and not the API's later schema changes.
+Every operation of the API's OpenAPI document has its method: the 243 `operationId`s are the methods' dotted paths (`emails.send`, `inboxes.threads.emails.reply`). The types are generated from `openapi/api.openapi.json`, the snapshot of the published document kept in the repository, so they follow that snapshot and not the API's later schema changes.
 
 ## Development
 

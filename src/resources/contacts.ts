@@ -158,7 +158,15 @@ export class ContactSegments extends Resource {
   }
 }
 
+export class ContactUnreachable extends Resource {
+  /** `POST /contacts/unreachable/delete`: deletes every contact that is unsubscribed or suppressed, as a background job. */
+  remove(options?: RequestOptions) {
+    return this.core.request("post", "/contacts/unreachable/delete", { options });
+  }
+}
+
 export class Contacts extends Resource {
+  readonly unreachable: ContactUnreachable = new ContactUnreachable(this.core);
   readonly batch: ContactBatch = new ContactBatch(this.core);
   readonly imports: ContactImports = new ContactImports(this.core);
   readonly topics: ContactTopics = new ContactTopics(this.core);

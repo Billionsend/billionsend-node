@@ -27,6 +27,9 @@ const send = {
   html: "<p>Hi</p>",
 };
 
+const RFC822 = "From: ana@example.com\r\nTo: support@example.com\r\nSubject: Old\r\n\r\nHello\r\n";
+const IMPORT_PARAMS = { received_at: "2024-05-01T10:00:00Z", thread_key: "thread-9", read: "true" } as const;
+
 const CALLS: Record<string, Call> = {
   // Emails
   "POST /emails": (bs) => bs.emails.send(send, { idempotencyKey: "welcome-1" }),
@@ -46,7 +49,13 @@ const CALLS: Record<string, Call> = {
   "DELETE /emails/{id}/share": (bs) => bs.emails.unshare(ID),
   "GET /emails/{email_id}/attachments": (bs) => bs.emails.attachments.list(ID, { limit: 5 }),
   "GET /emails/{email_id}/attachments/{id}": (bs) => bs.emails.attachments.get(ID, ID2),
-  "GET /emails/receiving": (bs) => bs.emails.receiving.list({ limit: 5, unread: "true" }),
+  "GET /emails/receiving": (bs) =>
+    bs.emails.receiving.list({
+      limit: 5,
+      unread: "true",
+      start_date: "2026-11-01",
+      end_date: "2026-11-30T23:59:59Z",
+    }),
   "GET /emails/receiving/{id}": (bs) => bs.emails.receiving.get(ID, { html_format: "cid" }),
   "DELETE /emails/receiving/{id}": (bs) => bs.emails.receiving.delete(ID),
   "POST /emails/receiving/{id}/reply": (bs) =>
@@ -286,6 +295,72 @@ const CALLS: Record<string, Call> = {
     bs.inboxes.events.stream({ types: "inbox.email.received" }, { reconnect: false }),
   "GET /inboxes/{inbox_id}/events": (bs) =>
     bs.inboxes.events.streamInbox(INBOX, undefined, { reconnect: false }),
+
+  // Broadcast controls, template versions, domain connect, webhook test
+  "POST /broadcasts/{id}/pause": (bs) => bs.broadcasts.pause(ID),
+  "POST /broadcasts/{id}/resume": (bs) => bs.broadcasts.resume(ID),
+  "POST /broadcasts/{id}/unschedule": (bs) => bs.broadcasts.unschedule(ID),
+  "POST /broadcasts/{id}/test": (bs) => bs.broadcasts.test(ID),
+  "POST /templates/{id}/versions/{version}/restore": (bs) => bs.templates.versions.restore(ID, 3),
+  "GET /domains/{id}/connect": (bs) => bs.domains.connect(ID),
+  "POST /domains/{id}/forge": (bs) => bs.domains.forge.enable(ID),
+  "POST /webhooks/{id}/test": (bs) => bs.webhooks.test(ID),
+  "POST /contacts/unreachable/delete": (bs) => bs.contacts.unreachable.remove(),
+  "POST /events/inbox/{id}/replay": (bs) => bs.events.inbox.replay(ID),
+  "POST /events/inbox/replay-dead": (bs) => bs.events.inbox.replayDead(),
+  "POST /automations/{id}/runs/{run_id}/retry": (bs) => bs.automations.runs.retry(ID, ID2),
+  "POST /automations/{id}/runs/retry-failed": (bs) =>
+    bs.automations.runs.retryFailed(ID, sampleBody("POST /automations/{id}/runs/retry-failed")),
+
+  // Billing, team, notifications, exports
+  "GET /billing": (bs) => bs.billing.get(),
+  "GET /billing/plans": (bs) => bs.billing.plans.list(),
+  "POST /billing/plan": (bs) => bs.billing.plan.change(sampleBody("POST /billing/plan")),
+  "PUT /billing/overage": (bs) => bs.billing.overage.set(sampleBody("PUT /billing/overage")),
+  "PUT /billing/addons": (bs) => bs.billing.addons.set(sampleBody("PUT /billing/addons")),
+  "POST /billing/cancel": (bs) => bs.billing.subscription.cancel(),
+  "POST /billing/resume": (bs) => bs.billing.subscription.resume(),
+  "POST /billing/portal": (bs) => bs.billing.portal.create(),
+  "GET /billing/invoices": (bs) => bs.billing.invoices.list({ limit: 5 }),
+  "GET /team": (bs) => bs.team.get(),
+  "PATCH /team": (bs) => bs.team.update(sampleBody("PATCH /team")),
+  "GET /team/members": (bs) => bs.team.members.list(),
+  "PATCH /team/members/{user_id}": (bs) =>
+    bs.team.members.update(ID, sampleBody("PATCH /team/members/{user_id}")),
+  "DELETE /team/members/{user_id}": (bs) => bs.team.members.remove(ID),
+  "GET /team/invitations": (bs) => bs.team.invitations.list(),
+  "POST /team/invitations": (bs) => bs.team.invitations.create(sampleBody("POST /team/invitations")),
+  "DELETE /team/invitations/{id}": (bs) => bs.team.invitations.revoke(ID),
+  "POST /team/invitations/{id}/send-again": (bs) => bs.team.invitations.sendAgain(ID),
+  "GET /notifications": (bs) => bs.notifications.get(),
+  "PUT /notifications/preferences": (bs) =>
+    bs.notifications.preferences.set(sampleBody("PUT /notifications/preferences")),
+  "POST /notifications/addresses": (bs) =>
+    bs.notifications.addresses.add(sampleBody("POST /notifications/addresses")),
+  "POST /notifications/addresses/{id}/send-again": (bs) => bs.notifications.addresses.sendAgain(ID),
+  "DELETE /notifications/addresses/{id}": (bs) => bs.notifications.addresses.remove(ID),
+  "POST /exports": (bs) => bs.exports.create(sampleBody("POST /exports")),
+  "GET /exports/{id}": (bs) => bs.exports.get(ID),
+  "GET /agent/billing": (bs) => bs.agent.billing.get(),
+  "POST /agent/billing/plan": (bs) => bs.agent.billing.subscribe(sampleBody("POST /agent/billing/plan")),
+  "POST /agent/billing/invoice": (bs) => bs.agent.billing.payInvoice(),
+  "POST /agent/billing/cancel": (bs) => bs.agent.billing.cancel(sampleBody("POST /agent/billing/cancel")),
+
+  // Inbox forwarding, filters, webhook, assignment, import
+  "GET /inboxes/{inbox_id}/forward-addresses": (bs) => bs.inboxes.forwardAddresses.list(ID),
+  "POST /inboxes/{inbox_id}/forward-addresses": (bs) =>
+    bs.inboxes.forwardAddresses.create(ID, sampleBody("POST /inboxes/{inbox_id}/forward-addresses")),
+  "POST /inboxes/{inbox_id}/forward-addresses/{address_id}/confirmation": (bs) =>
+    bs.inboxes.forwardAddresses.sendConfirmation(ID, ID2),
+  "DELETE /inboxes/{inbox_id}/forward-addresses/{address_id}": (bs) =>
+    bs.inboxes.forwardAddresses.delete(ID, ID2),
+  "PUT /inboxes/{inbox_id}/filters": (bs) =>
+    bs.inboxes.filters.set(ID, sampleBody("PUT /inboxes/{inbox_id}/filters")),
+  "PUT /inboxes/{inbox_id}/webhook": (bs) =>
+    bs.inboxes.webhook.set(ID, sampleBody("PUT /inboxes/{inbox_id}/webhook")),
+  "PUT /inboxes/{inbox_id}/threads/{thread_id}/assignee": (bs) =>
+    bs.inboxes.threads.assign(ID, ID2, sampleBody("PUT /inboxes/{inbox_id}/threads/{thread_id}/assignee")),
+  "POST /inboxes/{inbox_id}/messages/import": (bs) => bs.inboxes.messages.import(ID, RFC822, IMPORT_PARAMS),
 };
 
 /** What a call must send besides its (schema-built) body: the query, headers and a body that is not the sample. */
@@ -308,7 +383,11 @@ const EXPECT: Record<string, Expectation> = {
   "GET /emails/metrics/countries": { query: { domain_id: ID } },
   "GET /emails/metrics/clients": { query: { broadcast_id: ID } },
   "GET /emails/{email_id}/attachments": { query: { limit: "5" } },
-  "GET /emails/receiving": { query: { limit: "5", unread: "true" } },
+  "GET /emails/receiving": {
+    query: { limit: "5", unread: "true", start_date: "2026-11-01", end_date: "2026-11-30T23:59:59Z" },
+  },
+  "GET /billing/invoices": { query: { limit: "5" } },
+  "POST /inboxes/{inbox_id}/messages/import": { query: IMPORT_PARAMS },
   "GET /emails/receiving/{id}": { query: { html_format: "cid" } },
   "POST /emails/receiving/{id}/reply": { idempotencyKey: "r-1" },
   "GET /logs": { query: { limit: "10" } },
@@ -343,6 +422,7 @@ const EXPECT: Record<string, Expectation> = {
 
 /** The ids a call passes when they are not the three sample ids, in path order. */
 const PATH_ARGS: Record<string, string[]> = {
+  "POST /templates/{id}/versions/{version}/restore": [ID, "3"],
   "GET /contacts/{id}": ["person@example.com"],
   "GET /templates/{id}": ["welcome-email"],
   "GET /events/{id_or_name}": ["order.paid"],

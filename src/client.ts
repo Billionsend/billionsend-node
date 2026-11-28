@@ -16,6 +16,7 @@ import { Audiences, ContactProperties, Contacts, Segments, Topics } from "./reso
 import { Emails } from "./resources/emails.js";
 import { Inboxes } from "./resources/inboxes.js";
 import { Suppressions, Unsubscribes, Verifications } from "./resources/lists.js";
+import { Billing, Exports, Notifications, Team } from "./resources/team.js";
 
 /**
  * The BillionSend API client.
@@ -52,6 +53,10 @@ export class BillionSend {
   readonly logs: Logs;
   readonly oauthGrants: OauthGrants;
   readonly brand: Brand;
+  readonly billing: Billing;
+  readonly team: Team;
+  readonly notifications: Notifications;
+  readonly exports: Exports;
 
   readonly #core: Core;
 
@@ -88,6 +93,10 @@ export class BillionSend {
     this.logs = new Logs(core);
     this.oauthGrants = new OauthGrants(core);
     this.brand = new Brand(core);
+    this.billing = new Billing(core);
+    this.team = new Team(core);
+    this.notifications = new Notifications(core);
+    this.exports = new Exports(core);
   }
 
   /** The API base URL this client calls. */

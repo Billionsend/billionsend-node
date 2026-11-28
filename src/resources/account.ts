@@ -21,8 +21,16 @@ export class DomainClaims extends Resource {
   }
 }
 
+export class DomainForge extends Resource {
+  /** `POST /domains/{id}/forge` */
+  enable(id: string, options?: RequestOptions) {
+    return this.core.request("post", "/domains/{id}/forge", { path: { id }, options });
+  }
+}
+
 export class Domains extends Resource {
   readonly claims: DomainClaims = new DomainClaims(this.core);
+  readonly forge: DomainForge = new DomainForge(this.core);
   readonly unsubscribePage: DomainUnsubscribePage = new DomainUnsubscribePage(this.core);
 
   /** `POST /domains` */
@@ -61,6 +69,11 @@ export class Domains extends Resource {
   /** `POST /domains/{id}/verify` */
   verify(id: string, options?: RequestOptions) {
     return this.core.request("post", "/domains/{id}/verify", { path: { id }, options });
+  }
+
+  /** `GET /domains/{id}/connect` */
+  connect(id: string, options?: RequestOptions) {
+    return this.core.request("get", "/domains/{id}/connect", { path: { id }, options });
   }
 }
 
@@ -190,6 +203,11 @@ export class Webhooks extends Resource {
     return this.core.request("delete", "/webhooks/{id}", { path: { id }, options });
   }
 
+  /** `POST /webhooks/{id}/test`: sends a test event to the webhook's endpoint. */
+  test(id: string, options?: RequestOptions) {
+    return this.core.request("post", "/webhooks/{id}/test", { path: { id }, options });
+  }
+
   /** `POST /webhooks/{id}/signing-secret/rotate`: rotates the signing secret. */
   rotateSigningSecret(
     id: string,
@@ -258,7 +276,31 @@ export class Deliverability extends Resource {
   }
 }
 
+export class AgentBilling extends Resource {
+  /** `GET /agent/billing`: the plan and the open invoice of an unclaimed account. */
+  get(options?: RequestOptions) {
+    return this.core.request("get", "/agent/billing", { options });
+  }
+
+  /** `POST /agent/billing/plan`: answers `200`, or `202` while the payment is pending. */
+  subscribe(payload: RequestBody<"/agent/billing/plan", "post">, options?: RequestOptions) {
+    return this.core.request("post", "/agent/billing/plan", { body: payload, options });
+  }
+
+  /** `POST /agent/billing/invoice`: pays the open invoice; answers `200`, or `202` while the payment is pending. */
+  payInvoice(options?: RequestOptions) {
+    return this.core.request("post", "/agent/billing/invoice", { options });
+  }
+
+  /** `POST /agent/billing/cancel`: `{ cancel: false }` takes a cancellation back. */
+  cancel(payload?: RequestBody<"/agent/billing/cancel", "post">, options?: RequestOptions) {
+    return this.core.request("post", "/agent/billing/cancel", { body: payload, options });
+  }
+}
+
 export class Agent extends Resource {
+  readonly billing: AgentBilling = new AgentBilling(this.core);
+
   /** `POST /agent/signup`: needs no API key; the answer carries the new account's key. */
   signup(payload: RequestBody<"/agent/signup", "post">, options?: RequestOptions) {
     return this.core.request("post", "/agent/signup", { body: payload, options, auth: false });

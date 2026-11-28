@@ -94,6 +94,12 @@ function queuedReplyProblem(op: Operation, reply: Reply): string | null {
   return `has status ${status}, which the operation does not declare`;
 }
 
+/** Whether the request's content type is one the operation declares besides JSON and multipart (such as `message/rfc822`). */
+function rawContentType(declared: Record<string, unknown>, contentType: string): boolean {
+  const type = contentType.split(";")[0]?.trim().toLowerCase() ?? "";
+  return type !== "" && type !== "application/json" && type !== "multipart/form-data" && type in declared;
+}
+
 function isSse(op: Operation): boolean {
   return Object.values(op.responses).some((r) => r.content?.["text/event-stream"]);
 }
@@ -285,6 +291,9 @@ export class ContractMock {
           );
           if (error) problems.push(`request body: ${error}`);
         }
+      } else if (rawContentType(op.requestBody.content, String(req.headers["content-type"] ?? ""))) {
+        // A raw body (such as `message/rfc822`) is handed to the test as the text that was sent.
+        body = rawBody;
       } else if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) {
         problems.push(`request body sent as ${String(req.headers["content-type"])}`);
       } else if (!op.requestBody.content["application/json"]) {

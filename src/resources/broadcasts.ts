@@ -95,6 +95,26 @@ export class Broadcasts extends Resource {
   cancel(id: string, options?: RequestOptions) {
     return this.core.request("post", "/broadcasts/{id}/cancel", { path: { id }, options });
   }
+
+  /** `POST /broadcasts/{id}/pause` */
+  pause(id: string, options?: RequestOptions) {
+    return this.core.request("post", "/broadcasts/{id}/pause", { path: { id }, options });
+  }
+
+  /** `POST /broadcasts/{id}/resume` */
+  resume(id: string, options?: RequestOptions) {
+    return this.core.request("post", "/broadcasts/{id}/resume", { path: { id }, options });
+  }
+
+  /** `POST /broadcasts/{id}/unschedule` */
+  unschedule(id: string, options?: RequestOptions) {
+    return this.core.request("post", "/broadcasts/{id}/unschedule", { path: { id }, options });
+  }
+
+  /** `POST /broadcasts/{id}/test` */
+  test(id: string, options?: RequestOptions) {
+    return this.core.request("post", "/broadcasts/{id}/test", { path: { id }, options });
+  }
 }
 
 export class BroadcastGroups extends Resource {
@@ -142,7 +162,19 @@ export class BroadcastGroups extends Resource {
   }
 }
 
+export class TemplateVersions extends Resource {
+  /** `POST /templates/{id}/versions/{version}/restore`: the version's content becomes the template's draft. */
+  restore(id: string, version: number, options?: RequestOptions) {
+    return this.core.request("post", "/templates/{id}/versions/{version}/restore", {
+      path: { id, version },
+      options,
+    });
+  }
+}
+
 export class Templates extends Resource {
+  readonly versions: TemplateVersions = new TemplateVersions(this.core);
+
   /** `POST /templates` */
   create(payload: RequestBody<"/templates", "post">, options?: RequestOptions) {
     return this.core.request("post", "/templates", { body: payload, options });

@@ -125,6 +125,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/contacts/unreachable/delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Delete the contacts your mail never reaches
+     * @description Deletes every contact that is unsubscribed from the whole team or covered by a suppression (a hard bounce, a complaint, a manual or invalid-address entry, or an entry for its domain), as a background job in batches. The opt-outs and suppressions stay, so importing the same addresses again is blocked the same; it makes room under the plan's contact limit. A contact that opted out of one sending domain only still receives mail from your other domains and is kept. `pending` says whether batches are left to finish in the background.
+     */
+    post: operations["contacts.unreachable.remove"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/contacts": {
     parameters: {
       query?: never;
@@ -577,6 +597,86 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/broadcasts/{id}/pause": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pause a sending broadcast
+     * @description BillionSend extension. Stops a broadcast that is sending: rows not yet handed to SES wait, and `POST /broadcasts/{id}/resume` goes on. A broadcast that is not sending answers 400.
+     */
+    post: operations["broadcasts.pause"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/broadcasts/{id}/resume": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Resume a paused broadcast
+     * @description BillionSend extension. Goes on with a broadcast the team paused or the bounce check stopped (which also lets go what a failed first-send review held). A pause BillionSend set is lifted only by BillionSend.
+     */
+    post: operations["broadcasts.resume"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/broadcasts/{id}/unschedule": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Withdraw a schedule
+     * @description BillionSend extension. Turns a scheduled broadcast back into a draft to edit it, and deletes the job that was waiting for its time. Only while its time has not come; a broadcast of a group changes only through its group.
+     */
+    post: operations["broadcasts.unschedule"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/broadcasts/{id}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send a test of a broadcast
+     * @description BillionSend extension. Sends the broadcast's current content, rendered the way the fan-out renders it (merge fields, preheader, the default unsubscribe footer), to the person behind the key or token, with the subject marked as a test. A real email through the plan's quota; a team may send ten tests an hour.
+     */
+    post: operations["broadcasts.test"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/broadcast-groups": {
     parameters: {
       query?: never;
@@ -743,6 +843,26 @@ export interface paths {
     patch: operations["domains.update"];
     trace?: never;
   };
+  "/domains/{id}/connect": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Set up the domain's DNS in one step
+     * @description BillionSend extension: finds the DNS provider the domain's zone is on (Domain Connect) and, when it applies BillionSend's records, returns the link to its confirmation page; the provider writes the DKIM, MAIL FROM and, when the domain receives, MX records once the person confirms there. When it can't (the provider offers no Domain Connect, hasn't taken BillionSend's template, or can't be reached), supported is false and the records of GET /domains/{id} are added by hand as before. Nothing is written by this call, and DMARC is never part of it.
+     */
+    get: operations["domains.connect"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/domains/{id}/verify": {
     parameters: {
       query?: never;
@@ -752,8 +872,31 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Verify a domain */
+    /**
+     * Verify a domain
+     * @description The body is optional. `{ "scope": ["forge"] }` asks to check only the Forge records; no domain has Forge enabled, so it answers 409 forge_not_enabled.
+     */
     post: operations["domains.verify"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/domains/{id}/forge": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Enable Forge on a domain
+     * @description The body `{ custom_return_path }` is optional. Forge would move a domain's sending and receiving onto a separate mail infrastructure; BillionSend sends through SES and receives on its own mail servers, so there is nothing to move a domain onto and this always answers 422 forge_unavailable.
+     */
+    post: operations["domains.forge.enable"];
     delete?: never;
     options?: never;
     head?: never;
@@ -927,6 +1070,26 @@ export interface paths {
     head?: never;
     /** Update a webhook */
     patch: operations["webhooks.update"];
+    trace?: never;
+  };
+  "/webhooks/{id}/test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send a test event to a webhook
+     * @description BillionSend extension. Posts a signed `email.sent` test event (`test: true`) to the endpoint now and answers with its outcome; the delivery is recorded like any other. Only ports 443 and 8443; ten test events a minute per team.
+     */
+    post: operations["webhooks.test"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/webhooks/{id}/signing-secret/rotate": {
@@ -1194,6 +1357,66 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/templates/{id}/versions/{version}/restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Restore a template's earlier version
+     * @description BillionSend extension. Puts the template's content back to what one of its saved versions held (name, sender, subject, body, variables). It becomes the template's draft content: publish it with `POST /templates/{id}/publish` for sends to use it.
+     */
+    post: operations["templates.versions.restore"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/events/inbox/{id}/replay": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Replay one event the matcher gave up on
+     * @description BillionSend extension. Sends one dead or dropped event of the automation event inbox back to the matcher, which starts or wakes the runs that listen for it. Any other event answers 409.
+     */
+    post: operations["events.inbox.replay"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/events/inbox/replay-dead": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Replay every dead event
+     * @description BillionSend extension. Sends every dead event of the last 14 days (the inbox's window) back to the matcher.
+     */
+    post: operations["events.inbox.replayDead"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/events": {
     parameters: {
       query?: never;
@@ -1455,6 +1678,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/automations/{id}/runs/{run_id}/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retry a run that failed on our side
+     * @description BillionSend extension. Retries one run that failed with an internal error: it goes on from where it stood and the steps it finished are not run again. A run that failed for any other reason, or is not failed, answers 409.
+     */
+    post: operations["automations.runs.retry"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/automations/{id}/runs/retry-failed": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Retry every run that failed on our side
+     * @description BillionSend extension. Retries every run of the automation that failed with an internal error within the last `days` (all of them without it), each from where it stood.
+     */
+    post: operations["automations.runs.retryFailed"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/automations/{id}/metrics": {
     parameters: {
       query?: never;
@@ -1613,6 +1876,458 @@ export interface paths {
      * @description What the team uses against what its plan allows: emails (the UTC day and the billing period), contacts, segments, broadcasts, domains and the API rate limit. BillionSend adds `plan`, `inboxes`, `webhook_endpoints`, `verification` and the period's overage fields. A limit nothing caps is null.
      */
     get: operations["usage.get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/billing": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the plan and billing period
+     * @description The team's plan, how it bills, the period it renews at, a scheduled move or cancellation, and whether overage is on.
+     */
+    get: operations["billing.get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/billing/plans": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the plans
+     * @description The plans a team can be on, cheapest first, with what each includes and costs.
+     */
+    get: operations["billing.plans.list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/billing/plan": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Change the plan
+     * @description Moves the team to another plan or billing interval. With no live subscription the answer is a Checkout page to pay at (`checkout_required`); with one, a move up is charged at once and applies when paid, and a move down applies when the paid period ends. Needs the owner or admin role.
+     */
+    post: operations["billing.plan.change"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/billing/overage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Switch overage on or off
+     * @description Overage bills the emails sent past the plan's included volume instead of refusing them. It needs a live monthly subscription. Needs the owner or admin role.
+     */
+    put: operations["billing.overage.set"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/billing/addons": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set the number of add-on packs
+     * @description Sets how many units of one add-on the subscription holds: packs of ten sending domains (`domains`), packs of ten inboxes (`inboxes`), or single dedicated IPs (`dedicated_ips`, Scale plan only, at most 10); 0 removes them. More is charged at once, prorated, and applies when paid (`payment_required` hands back the invoice page when the bank declines); fewer applies at once. Needs a live subscription and the owner or admin role; buying waits out a hold, like moving up a plan.
+     */
+    put: operations["billing.addons.set"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/billing/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Cancel at the end of the period
+     * @description Ends the subscription when its last paid period ends; the plan stays until then. Needs the owner or admin role.
+     */
+    post: operations["billing.subscription.cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/billing/resume": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Take a cancellation back
+     * @description Takes a scheduled cancellation back: the subscription keeps renewing. Needs the owner or admin role.
+     */
+    post: operations["billing.subscription.resume"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/billing/portal": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Open the billing portal
+     * @description A short-lived link to Stripe's customer portal, where the card and the billing details change. Needs the owner or admin role.
+     */
+    post: operations["billing.portal.create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/billing/invoices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List invoices
+     * @description The team's invoices, newest first, with the hosted page and the PDF of each. Needs the owner or admin role.
+     */
+    get: operations["billing.invoices.list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/team": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the team's settings
+     * @description The team's name, time zone and content retention window.
+     */
+    get: operations["team.get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Change the team's settings
+     * @description Renames the team and sets its time zone and content retention window; send any subset. `time_zone` is an IANA name or null; `data_retention_days` is one of `retention_options` or null. Needs the owner or admin role.
+     */
+    patch: operations["team.update"];
+    trace?: never;
+  };
+  "/team/members": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List team members
+     * @description The people on the team with their roles, oldest member first.
+     */
+    get: operations["team.members.list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/team/members/{user_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove a member
+     * @description Takes the person off the team: their keys and grants here stop working, their assigned threads are released and the invitations they sent that nobody accepted are revoked. Only an owner removes an owner, and the team always keeps one. Needs the owner or admin role.
+     */
+    delete: operations["team.members.remove"];
+    options?: never;
+    head?: never;
+    /**
+     * Change a member's role
+     * @description Admins manage every role but owner; only owners touch the owner role. The team always keeps an owner. Needs the owner or admin role.
+     */
+    patch: operations["team.members.update"];
+    trace?: never;
+  };
+  "/team/invitations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List pending invitations
+     * @description The invitations nobody has accepted yet. The accept link is shown once, when the invitation is created, never here. Needs the owner or admin role.
+     */
+    get: operations["team.invitations.list"];
+    put?: never;
+    /**
+     * Invite someone to the team
+     * @description Records an invitation for the address, mails it from BillionSend (the same email the dashboard sends) and answers with the link that accepts it, shown only here. The link expires in 72 hours; a team may start a limited number of invitations a day and a limited number of invitation emails an hour. Disposable addresses are refused. Needs the owner or admin role.
+     */
+    post: operations["team.invitations.create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/team/invitations/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Revoke an invitation
+     * @description Deletes a pending invitation: its link stops working and the address can be invited again. Needs the owner or admin role.
+     */
+    delete: operations["team.invitations.revoke"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/team/invitations/{id}/send-again": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send an invitation again
+     * @description Mails the invitation again and renews its expiry to 72 hours. Throttled: a couple of minutes between sends, five sends per invitation (past it, revoke and invite again), and the team's hourly invitation email budget. Needs the owner or admin role.
+     */
+    post: operations["team.invitations.sendAgain"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/notifications": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get notification settings
+     * @description Who hears the team's owner notices (billing, limits, deliverability): the switches of the person behind the request, the owners, and the extra addresses an owner added.
+     */
+    get: operations["notifications.get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/notifications/preferences": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Switch a notice on or off
+     * @description Sets one switch of the person behind the request (the key's maker, or the signed-in person) for one channel. It applies to every team that person owns.
+     */
+    put: operations["notifications.preferences.set"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/notifications/addresses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Add an extra notification address
+     * @description Adds an address (up to five per team) to hear the owner notices besides the owners. It gets a confirmation email and receives nothing until its holder opens the link in it. Owners only.
+     */
+    post: operations["notifications.addresses.add"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/notifications/addresses/{id}/send-again": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send an address's confirmation again
+     * @description Mails the confirmation link of an unconfirmed address again: a couple of minutes between sends and five sends per address. Owners only.
+     */
+    post: operations["notifications.addresses.sendAgain"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/notifications/addresses/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove an extra notification address
+     * @description Stops sending the owner notices to an extra address. Owners only. Add one with `POST /notifications/addresses`: the address must confirm itself through a link only its holder receives.
+     */
+    delete: operations["notifications.addresses.remove"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/exports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Create an export
+     * @description Asks for one of the dashboard's CSV exports (contacts, opt-outs, suppressions, emails, logs, domains, API keys, automations, broadcast recipients, the audit log). The answer carries the link that downloads it for an hour; the file is read from the live data when the link is opened. Which resources a key may export follows the dashboard's roles. A team may have 20 exports open at once.
+     */
+    post: operations["exports.create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/exports/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get an export
+     * @description The export's state and, while it is ready, the link that downloads it.
+     */
+    get: operations["exports.get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1788,7 +2503,7 @@ export interface paths {
     head?: never;
     /**
      * Update an inbox
-     * @description Its name or from_name; BillionSend extension: expires_in, a new lifetime counted from now. On a shared-domain inbox a new from_name is reviewed first (503 while that review is unavailable). Returns the full inbox.
+     * @description Its name or from_name; BillionSend extensions: expires_in, a new lifetime counted from now, signature, added to everything the inbox sends, and deactivate_at, which stops the inbox taking and sending mail without deleting it. On a shared-domain inbox a new from_name is reviewed first (503 while that review is unavailable). Returns the full inbox.
      */
     patch: operations["inboxes.update"];
     trace?: never;
@@ -1802,7 +2517,7 @@ export interface paths {
     };
     /**
      * Get agent settings
-     * @description The instructions, tone and allowed actions saved for this inbox's agent; empty until a first update. BillionSend stores these settings and runs no agent of its own: your own agent reads them (an inbox-scoped key can read its inbox's) and acts on the inbox through the API or MCP.
+     * @description The instructions, tone and allowed actions saved for this inbox's agent; empty until a first update. With actions switched on, the inbox's built-in agent reads each message delivered into it (not spam, not held, not marked suspicious) and, under these instructions and tone, does only those actions: draft a reply or a forward, put existing labels on the thread, give it to a team member, or file it under spam, archive or trash. It never sends: a draft waits for a person or your own agent, which can also read these settings (an inbox-scoped key can read its inbox's). A forward draft goes only to team members, owner addresses or addresses written in the instructions. Turns are capped per inbox and per team each UTC day by plan; past a cap the message stays as it arrived. Every action is in the inbox activity as the agent, and a webhook it causes carries `source: agent`.
      */
     get: operations["inboxes.agent.get"];
     put?: never;
@@ -1812,7 +2527,7 @@ export interface paths {
     head?: never;
     /**
      * Update agent settings
-     * @description Saves the instructions, tone and allowed actions of this inbox's agent. Send at least one field; a field left out keeps its value, `null` clears instructions or tone, and `actions` replaces the list. BillionSend stores these settings and runs no agent of its own: your own agent reads them (an inbox-scoped key can read its inbox's) and acts on the inbox through the API or MCP. Needs a developer role; an inbox-scoped key cannot change them.
+     * @description Saves the instructions, tone and allowed actions of this inbox's agent. Send at least one field; a field left out keeps its value, `null` clears instructions or tone, and `actions` replaces the list. With actions switched on, the inbox's built-in agent reads each message delivered into it (not spam, not held, not marked suspicious) and, under these instructions and tone, does only those actions: draft a reply or a forward, put existing labels on the thread, give it to a team member, or file it under spam, archive or trash. It never sends: a draft waits for a person or your own agent, which can also read these settings (an inbox-scoped key can read its inbox's). A forward draft goes only to team members, owner addresses or addresses written in the instructions. Turns are capped per inbox and per team each UTC day by plan; past a cap the message stays as it arrived. Every action is in the inbox activity as the agent, and a webhook it causes carries `source: agent`. Needs a developer role; an inbox-scoped key cannot change them.
      */
     patch: operations["inboxes.agent.update"];
     trace?: never;
@@ -1839,6 +2554,110 @@ export interface paths {
      * @description BillionSend extension: any subset of the rules, merged over the stored ones. Needs the owner, admin or developer role, or a full access team key; inbox-scoped keys and MCP can't change them.
      */
     patch: operations["inboxes.safety.update"];
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/forward-addresses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List forward addresses
+     * @description BillionSend extension: the addresses outside the team the inbox may forward to, confirmed or waiting for their person's confirmation.
+     */
+    get: operations["inboxes.forwardAddresses.list"];
+    put?: never;
+    /**
+     * Add a forward address
+     * @description BillionSend extension: adds an address outside the team and emails it a confirmation link. Nothing is forwarded to it, and forward_to cannot name it, until its person follows the link; following it adds the address to forward_to. An inbox holds up to 5; a team adds up to 20 an hour. Every copy forwarded counts as a sent email in the team's quota. Needs the owner, admin or developer role, or a full access team key.
+     */
+    post: operations["inboxes.forwardAddresses.create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/forward-addresses/{address_id}/confirmation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send the confirmation email again
+     * @description BillionSend extension: mails the link again to an address still waiting, at most 5 times in all and 2 minutes apart.
+     */
+    post: operations["inboxes.forwardAddresses.sendConfirmation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/forward-addresses/{address_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /**
+     * Remove a forward address
+     * @description BillionSend extension: also takes it out of the inbox's forward_to, so nothing is forwarded to it again. Needs the owner, admin or developer role, or a full access team key.
+     */
+    delete: operations["inboxes.forwardAddresses.delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/filters": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Set an inbox's receiving filters
+     * @description BillionSend extension: the three filters of what the inbox receives, each one of the dashboard's choices or null for none: reject mail at or above a spam score, strip attachments over a size (MB), and how long the raw message is kept (days). Replaces all three. Needs the owner, admin or developer role.
+     */
+    put: operations["inboxes.filters.set"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/webhook": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Choose the webhook that hears an inbox
+     * @description BillionSend extension: makes one enabled webhook endpoint that takes received-mail events the one that hears this inbox's new mail, or none with `endpoint_id: null`. An endpoint that takes every inbox needs no entry and is left alone. Needs the owner, admin or developer role.
+     */
+    put: operations["inboxes.webhook.set"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/inboxes/{inbox_id}/labels": {
@@ -1952,6 +2771,26 @@ export interface paths {
      * @description Mark every message read or unread, or move it to inbox, archive, spam or trash (moving out of trash restores it). Labels have their own routes: POST, PUT and DELETE /inboxes/{inbox_id}/threads/{thread_id}/labels.
      */
     patch: operations["inboxes.threads.update"];
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/threads/{thread_id}/assignee": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * Assign a thread
+     * @description BillionSend extension: gives the thread to a member of the team (`user_id`, as `GET /team/members` lists them), or to nobody with `user_id: null`. Any member's team key may.
+     */
+    put: operations["inboxes.threads.assign"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/inboxes/{inbox_id}/threads/{thread_id}/labels": {
@@ -2092,6 +2931,26 @@ export interface paths {
     get: operations["inboxes.codes.latest"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/messages/import": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Import a message
+     * @description Writes one historic message, sent as the request body in RFC 5322 form (`Content-Type: message/rfc822`, at most 25 MiB), into the inbox: for moving a mailbox over from another provider. It is not receiving: the message spends no receiving allowance, is not screened, judged or forwarded, and announces nothing (no `email.received`, no `inbox.*` event, nothing on the stream), but it is searchable, threaded and readable over the thread routes and IMAP like any other message. The plan's message size and storage cap still apply, and a message older than the team's received-mail retention window is refused, since the next retention pass would remove it. Sending the same bytes to the same inbox again changes nothing and answers `duplicate`.
+     */
+    post: operations["inboxes.messages.import"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2344,6 +3203,86 @@ export interface paths {
      * @description BillionSend extension. Sends the claim link to the address given at signup again; the earlier link stops working. At most 5 claim emails in all, ten minutes apart.
      */
     post: operations["agent.claimEmail"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/agent/billing": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the account's plan and what it owes
+     * @description BillionSend extension, for an account an agent signed up for and nobody has claimed. The plan it has, the plans it can buy and their prices, the invoice that is due (pay it with `POST /agent/billing/invoice`; the plan is canceled 3 days after its due date if it is still unpaid) and the latest payments. A claimed account answers 409 `already_claimed`: it pays in the dashboard.
+     */
+    get: operations["agent.billing.get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/agent/billing/plan": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Buy a plan
+     * @description BillionSend extension, for an unclaimed account. Buys the plan at the price `GET /agent/billing` lists; once it is applied the account takes the plan's limits and sends from its shared-domain inbox, with no checkout page and no person (a stablecoin payment needs no one at all). The plan is billed by invoice: each period's invoice is due 7 days after it opens, and `POST /agent/billing/invoice` pays it. Overage is off, so sending stops at the plan's included volume. The payment is a machine payment (https://mpp.dev): without a credential the answer is HTTP 402 with a `WWW-Authenticate: Payment` challenge; pay it (a card through Stripe's Link wallet, or a stablecoin) and repeat the request with the credential in the `Payment-Authorization` header (the `Authorization` header stays your API key). A card payment needs a person to approve it in the Link wallet; a stablecoin payment needs no one (Stripe opens it to US accounts, outside New York, and by request elsewhere).
+     */
+    post: operations["agent.billing.subscribe"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/agent/billing/invoice": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Pay the invoice that is due
+     * @description BillionSend extension, for an unclaimed account. Pays the oldest open invoice of the plan (`payment_due` in `GET /agent/billing`) for exactly what it still owes. An invoice left unpaid 3 days past its due date cancels the plan. The payment is a machine payment (https://mpp.dev): without a credential the answer is HTTP 402 with a `WWW-Authenticate: Payment` challenge; pay it (a card through Stripe's Link wallet, or a stablecoin) and repeat the request with the credential in the `Payment-Authorization` header (the `Authorization` header stays your API key). A card payment needs a person to approve it in the Link wallet; a stablecoin payment needs no one (Stripe opens it to US accounts, outside New York, and by request elsewhere).
+     */
+    post: operations["agent.billing.payInvoice"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/agent/billing/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * End the plan when the paid period ends
+     * @description BillionSend extension, for an unclaimed account. Ends the plan when the period already paid for ends; nothing is refunded and nothing stops before then. `cancel: false` takes it back.
+     */
+    post: operations["agent.billing.cancel"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2645,6 +3584,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
   schemas: {
+    VerifyDomainRequest: {
+      /** @description Limit the check to the named record kinds. `forge` needs Forge enabled on the domain, which BillionSend never offers, so it answers 409 forge_not_enabled. */
+      scope?: "forge"[];
+    };
+    EnableForgeRequest: {
+      /** @description The subdomain label of the Forge return path (starts with a letter, ends with a letter or digit, letters, digits and hyphens, at most 63 characters). */
+      custom_return_path?: string;
+    };
     RotateWebhookSecretRequest: {
       /** @description New secret to sign with: whsec_ followed by base64 of 24-64 bytes. Omit to mint one. */
       signing_secret?: string;
@@ -2778,6 +3725,14 @@ export interface components {
         skipped: number;
         failed: number;
       };
+    };
+    ContactCleanupResponse: {
+      /** @enum {string} */
+      object: "contact_cleanup";
+      /** @description How many contacts matched */
+      total: number;
+      /** @description Whether batches are left for the background to finish */
+      pending: boolean;
     };
     ContactIdResponse: {
       /** @enum {string} */
@@ -3524,6 +4479,40 @@ export interface components {
       /** @description Emails stopped before going out; the ones already sent are not recalled */
       canceled_remaining: number;
     };
+    PauseBroadcastResponse: {
+      /** @enum {string} */
+      object: "broadcast";
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      status: "paused";
+    };
+    ResumeBroadcastResponse: {
+      /** @enum {string} */
+      object: "broadcast";
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      status: "sending";
+    };
+    UnscheduleBroadcastResponse: {
+      /** @enum {string} */
+      object: "broadcast";
+      /** Format: uuid */
+      id: string;
+      /** @enum {string} */
+      status: "draft";
+    };
+    TestBroadcastResponse: {
+      /** @enum {string} */
+      object: "broadcast_test";
+      /**
+       * Format: uuid
+       * @description The test email's id
+       */
+      id: string;
+      to: string;
+    };
     CreateBroadcastGroupResponse: {
       /** Format: uuid */
       id: string;
@@ -3912,6 +4901,16 @@ export interface components {
         /** @description not_started | pending | verified | failed. DKIM and SPF rows combine public DNS with the provider's verification: found in DNS but not yet confirmed reads pending, a different published value reads failed, no record reads not_started. DMARC reads verified when a policy covers the domain — its own or a parent domain's (see inherited_from) — and not_started when none does. Tracking and Unsubscribe read verified once their CNAME resolves and its certificate is issued, pending until then, and failed when it did not activate within 72 hours. */
         status: string;
         value: string;
+        /**
+         * @description Every record is a plain record answered the same everywhere (Route 53's simple routing policy).
+         * @enum {string}
+         */
+        routing_policy: "simple";
+        /**
+         * @description Every record must be DNS only: on Cloudflare keep the grey cloud, a proxied record cannot be verified.
+         * @enum {string}
+         */
+        proxy_status: "disable";
         priority?: number;
         /**
          * @description What public DNS answers for this record right now: found, missing, mismatch (a different value is published) or unknown (the lookup did not conclude). Omitted when no live check ran (the create response).
@@ -4120,6 +5119,16 @@ export interface components {
         /** @description not_started | pending | verified | failed. DKIM and SPF rows combine public DNS with the provider's verification: found in DNS but not yet confirmed reads pending, a different published value reads failed, no record reads not_started. DMARC reads verified when a policy covers the domain — its own or a parent domain's (see inherited_from) — and not_started when none does. Tracking and Unsubscribe read verified once their CNAME resolves and its certificate is issued, pending until then, and failed when it did not activate within 72 hours. */
         status: string;
         value: string;
+        /**
+         * @description Every record is a plain record answered the same everywhere (Route 53's simple routing policy).
+         * @enum {string}
+         */
+        routing_policy: "simple";
+        /**
+         * @description Every record must be DNS only: on Cloudflare keep the grey cloud, a proxied record cannot be verified.
+         * @enum {string}
+         */
+        proxy_status: "disable";
         priority?: number;
         /**
          * @description What public DNS answers for this record right now: found, missing, mismatch (a different value is published) or unknown (the lookup did not conclude). Omitted when no live check ran (the create response).
@@ -4173,6 +5182,34 @@ export interface components {
           providers_in_backoff: number;
         };
       };
+    };
+    DomainConnectResponse: {
+      /** @enum {string} */
+      object: "domain_connect";
+      /** @description True when the domain's DNS provider can apply BillionSend's records in one step */
+      supported: boolean;
+      /** @description Where to send the person: the provider's own page, which asks them to confirm before it writes the records. Null when supported is false */
+      url: string | null;
+      /** @description The DNS provider the domain's zone is on, when it could be found */
+      provider: {
+        id: string;
+        name: string;
+        display_name: string;
+      } | null;
+      /**
+       * @description Why not, when supported is false. The records of GET /domains/{id} are then the way: add them by hand
+       * @enum {string|null}
+       */
+      reason:
+        | "no_provider"
+        | "provider_without_sync_flow"
+        | "template_unsupported"
+        | "provider_unreachable"
+        | "multiple_regions"
+        | "not_configured"
+        | null;
+      /** @description The record groups the link applies: DKIM, MAIL FROM, and receiving MX */
+      groups: ("verification" | "sending" | "receiving")[];
     };
     UpdateDomainRequest: {
       /** @description Rewrite links to redirect through the tracking host and record email.clicked events. Off by default. */
@@ -4410,6 +5447,12 @@ export interface components {
         | "quota.warning"
         | "quota.reached"
         | "quota.paused"
+        | "plan_limit.warning"
+        | "plan_limit.reached"
+        | "receiving.warning"
+        | "receiving.reached"
+        | "receiving.overage_started"
+        | "billing.payment_due"
         | "contact.created"
         | "contact.updated"
         | "contact.deleted"
@@ -4479,6 +5522,15 @@ export interface components {
       signing_secret?: string;
       /** @description While set, deliveries are also signed with the secret this one replaced (a rotation's overlap window) */
       previous_secret_expires_at: string | null;
+    };
+    TestWebhookResponse: {
+      /** @enum {string} */
+      object: "webhook_test";
+      /** Format: uuid */
+      delivery_id: string;
+      /** @description Whether the endpoint answered 2xx */
+      ok: boolean;
+      response_code: number | null;
     };
     RotateWebhookSecretResponse: {
       /** @enum {string} */
@@ -4573,6 +5625,12 @@ export interface components {
         | "quota.warning"
         | "quota.reached"
         | "quota.paused"
+        | "plan_limit.warning"
+        | "plan_limit.reached"
+        | "receiving.warning"
+        | "receiving.reached"
+        | "receiving.overage_started"
+        | "billing.payment_due"
         | "contact.created"
         | "contact.updated"
         | "contact.deleted"
@@ -4831,8 +5889,8 @@ export interface components {
         name: string;
         alias: string | null;
         /** @enum {string} */
-        status: "published";
-        published_at: string;
+        status: "draft" | "published";
+        published_at: string | null;
         created_at: string;
         updated_at: string;
       }[];
@@ -4844,8 +5902,8 @@ export interface components {
       name: string;
       alias: string | null;
       /** @enum {string} */
-      status: "published";
-      published_at: string;
+      status: "draft" | "published";
+      published_at: string | null;
       created_at: string;
       updated_at: string;
       /** @enum {string} */
@@ -4858,8 +5916,7 @@ export interface components {
       html: string;
       text: string | null;
       variables: components["schemas"]["TemplateVariable"][];
-      /** @enum {boolean} */
-      has_unpublished_versions: false;
+      has_unpublished_versions: boolean;
     };
     TemplateVariable: {
       key: string;
@@ -4891,6 +5948,16 @@ export interface components {
       id: string;
       /** @enum {boolean} */
       deleted: true;
+    };
+    ReplayEventResponse: {
+      /** @enum {string} */
+      object: "event_replay";
+      replayed: number;
+    };
+    ReplayDeadEventsResponse: {
+      /** @enum {string} */
+      object: "event_replay";
+      replayed: number;
     };
     CreateEventResponse: {
       /** @enum {string} */
@@ -5131,6 +6198,8 @@ export interface components {
         id: string;
         /** @enum {string} */
         status: "running" | "completed" | "failed" | "cancelled";
+        /** @description Why the run is in that state, in a sentence: the step a running run is at, the message and step of a failure, who or what cancelled it. */
+        status_reason: string;
         started_at: string | null;
         completed_at: string | null;
         created_at: string;
@@ -5143,6 +6212,8 @@ export interface components {
       id: string;
       /** @enum {string} */
       status: "running" | "completed" | "failed" | "cancelled";
+      /** @description Why the run is in that state, in a sentence: the step a running run is at, the message and step of a failure, who or what cancelled it. */
+      status_reason: string;
       started_at: string | null;
       completed_at: string | null;
       created_at: string;
@@ -5324,6 +6395,22 @@ export interface components {
       id: string;
       /** @enum {string} */
       status: "cancelled";
+    };
+    RetryAutomationRunResponse: {
+      /** @enum {string} */
+      object: "automation_run";
+      /** Format: uuid */
+      id: string;
+      /** @enum {boolean} */
+      retried: true;
+    };
+    RetryFailedAutomationRunsResponse: {
+      /** @enum {string} */
+      object: "automation_runs";
+      retried: number;
+    };
+    RetryFailedAutomationRunsRequest: {
+      days?: number;
     };
     AutomationMetricsResponse: {
       /** @enum {string} */
@@ -5568,6 +6655,15 @@ export interface components {
           sent: number;
           /** @description Messages received so far this UTC day */
           received: number;
+          /** @description BillionSend extension: `used` split by where the mail came from; the three add up to `used` */
+          by_kind: {
+            /** @description Emails sent through the API, SMTP, an inbox or a template send */
+            transactional: number;
+            /** @description Emails a broadcast sent */
+            broadcast: number;
+            /** @description Emails an automation sent */
+            automation: number;
+          };
           /** @description Next UTC midnight, when the daily counters reset */
           resets_at: string;
         };
@@ -5581,6 +6677,15 @@ export interface components {
           sent: number;
           /** @description Messages received so far this period */
           received: number;
+          /** @description BillionSend extension: `used` split by where the mail came from; the three add up to `used` */
+          by_kind: {
+            /** @description Emails sent through the API, SMTP, an inbox or a template send */
+            transactional: number;
+            /** @description Emails a broadcast sent */
+            broadcast: number;
+            /** @description Emails an automation sent */
+            automation: number;
+          };
           /** @description End of the billing period; the next UTC month start on Free and on the system plan */
           resets_at: string;
           /** @description BillionSend extension: start of the period the counts cover */
@@ -5651,6 +6756,28 @@ export interface components {
         /** @description What the plan allows; null when the plan does not cap it */
         limit: number | null;
       };
+      /** @description BillionSend extension: received mail against its own allowance; null where this deployment takes no mail */
+      receiving: {
+        /**
+         * @description The window `used` counts: the UTC day or the billing period
+         * @enum {string}
+         */
+        per: "day" | "month";
+        /** @description Messages received in that window */
+        used: number;
+        /** @description The plan's receiving allowance in that window; null when nothing caps it */
+        limit: number | null;
+        /** @description Whether messages past the allowance bill instead of being refused; false on Free */
+        overage_enabled: boolean;
+        /** @description Messages past the allowance this period (they bill while overage is on) */
+        overage_used: number;
+        /** @description Where receiving stops in that window: the allowance times five while overage is on, the allowance itself otherwise */
+        hard_cap: number | null;
+        /** @description What the team's received mail stores now */
+        storage_bytes: number;
+        /** @description The plan's storage cap; null when nothing caps it */
+        storage_limit_bytes: number | null;
+      } | null;
       /** @description BillionSend extension: deep verification of contacts this quota month */
       verification: {
         /** @description Addresses deep verification gave a definite verdict this quota month */
@@ -5663,6 +6790,386 @@ export interface components {
         cost_cents: number;
         /** @description Price per 1,000 verified addresses past the credit, in cents */
         price_per_1k_cents: number;
+      };
+    };
+    Billing: {
+      /** @enum {string} */
+      object: "billing";
+      /**
+       * @description The effective plan; null for the instance's own team
+       * @enum {string|null}
+       */
+      plan: "free" | "starter" | "pro" | "scale" | null;
+      /** @description The plan's rung key */
+      rung: string | null;
+      /** @description Emails the plan includes per `quota_period` */
+      included_emails: number | null;
+      /** @enum {string|null} */
+      quota_period: "day" | "month" | null;
+      /**
+       * @description How the plan bills now; null on Free
+       * @enum {string|null}
+       */
+      interval: "month" | "year" | null;
+      /** @description A scheduled move to a lower plan or to monthly billing */
+      pending: {
+        rung: string;
+        /** @enum {string|null} */
+        interval: "month" | "year" | null;
+      } | null;
+      /** @description The subscription's status: none, active, trialing, past_due, unpaid, canceled */
+      status: string;
+      current_period_end: string | null;
+      /** @description When the subscription ends if it was set to cancel */
+      cancel_at: string | null;
+      overage_enabled: boolean;
+      /** @description Whether a live subscription bills the team now */
+      has_subscription: boolean;
+      /** @description Whether buying and moving up are paused for this team; cancelling and moving down never are */
+      upgrades_held: boolean;
+    };
+    ListPlansResponse: {
+      /** @enum {string} */
+      object: "list";
+      data: {
+        rung: string;
+        /** @enum {string} */
+        plan: "free" | "starter" | "pro" | "scale";
+        included_emails: number;
+        /** @enum {string} */
+        quota_period: "day" | "month";
+        monthly_price_cents: number;
+        yearly_price_cents: number | null;
+        overage_cents_per_1k: number | null;
+      }[];
+      /** @enum {boolean} */
+      has_more: false;
+    };
+    PlanChangeResponse: {
+      /** @enum {string} */
+      object: "plan_change";
+      /**
+       * @description `checkout_required`: the team has no live subscription, pay at `url` to start the plan. `applied`: the plan moved now. `scheduled`: it moves at `at`, when the paid period ends. `unscheduled`: a pending move was dropped. `payment_required`: the move up waits for the invoice at `url` to be paid
+       * @enum {string}
+       */
+      status: "checkout_required" | "applied" | "scheduled" | "unscheduled" | "payment_required";
+      /** @description The page to pay at, for the two statuses that need it */
+      url: string | null;
+      /** @description When a scheduled move applies */
+      at: string | null;
+    };
+    PlanChangeRequest: {
+      /**
+       * @description The plan to move to, one of the keys `GET /billing/plans` lists
+       * @enum {string}
+       */
+      rung:
+        | "free"
+        | "starter"
+        | "pro_60k"
+        | "pro_120k"
+        | "scale_240k"
+        | "scale_600k"
+        | "scale_1_2m"
+        | "scale_1_8m"
+        | "scale_3m";
+      /**
+       * @description How the plan bills: every month, or every year at 10% off twelve months
+       * @default month
+       * @enum {string}
+       */
+      interval?: "month" | "year";
+    };
+    OverageResponse: {
+      /** @enum {string} */
+      object: "overage";
+      enabled: boolean;
+    };
+    SetOverageRequest: {
+      enabled: boolean;
+    };
+    SetAddonPacksResponse: {
+      /** @enum {string} */
+      object: "addon_change";
+      /**
+       * @description `payment_required`: nothing moved yet, pay the invoice at `url` to apply it
+       * @enum {string}
+       */
+      status: "applied" | "payment_required";
+      url: string | null;
+    };
+    SetAddonPacksRequest: {
+      /** @enum {string} */
+      kind: "domains" | "inboxes" | "dedicated_ips";
+      /** @description Units to hold after this call */
+      quantity: number;
+    };
+    CancelSubscriptionResponse: {
+      /** @enum {string} */
+      object: "subscription";
+      cancel_at: string | null;
+    };
+    ResumeSubscriptionResponse: {
+      /** @enum {string} */
+      object: "subscription";
+      cancel_at: string | null;
+    };
+    PortalSessionResponse: {
+      /** @enum {string} */
+      object: "portal_session";
+      url: string;
+    };
+    ListInvoicesResponse: {
+      /** @enum {string} */
+      object: "list";
+      data: {
+        id: string;
+        number: string | null;
+        status: string | null;
+        currency: string;
+        /** @description In the currency's minor units */
+        amount_due: number;
+        amount_paid: number;
+        created_at: string;
+        period_start: string;
+        period_end: string;
+        hosted_invoice_url: string | null;
+        invoice_pdf: string | null;
+      }[];
+      has_more: boolean;
+    };
+    Team: {
+      /** @enum {string} */
+      object: "team";
+      name: string;
+      /** @description The time zone the team's days are counted in; null follows UTC */
+      time_zone: string | null;
+      /** @description The team's own content retention window; null follows the instance's */
+      data_retention_days: number | null;
+      /** @description The window that applies now */
+      retention_days: number;
+      /** @description The windows `data_retention_days` may take */
+      retention_options: number[];
+    };
+    UpdateTeamRequest: {
+      name?: string;
+      time_zone?: string | null;
+      data_retention_days?: number | null;
+    };
+    ListTeamMembersResponse: {
+      /** @enum {string} */
+      object: "list";
+      data: components["schemas"]["TeamMember"][];
+      /** @enum {boolean} */
+      has_more: false;
+    };
+    TeamMember: {
+      /** @enum {string} */
+      object: "member";
+      user_id: string;
+      name: string;
+      email: string;
+      /** @enum {string} */
+      role: "owner" | "admin" | "developer" | "marketing";
+      two_factor_enabled: boolean | null;
+      /** @description The latest time a session of theirs was used */
+      last_active_at: string | null;
+    };
+    UpdateTeamMemberResponse: {
+      /** @enum {string} */
+      object: "member";
+      user_id: string;
+      /** @enum {string} */
+      role: "owner" | "admin" | "developer" | "marketing";
+    };
+    UpdateTeamMemberRequest: {
+      /** @enum {string} */
+      role: "owner" | "admin" | "developer" | "marketing";
+    };
+    RemoveTeamMemberResponse: {
+      /** @enum {string} */
+      object: "member";
+      user_id: string;
+      /** @enum {boolean} */
+      deleted: true;
+    };
+    ListTeamInvitationsResponse: {
+      /** @enum {string} */
+      object: "list";
+      data: components["schemas"]["TeamInvitation"][];
+      /** @enum {boolean} */
+      has_more: false;
+    };
+    TeamInvitation: {
+      /** @enum {string} */
+      object: "invitation";
+      /** Format: uuid */
+      id: string;
+      email: string;
+      /** @enum {string} */
+      role: "owner" | "admin" | "developer" | "marketing";
+      expires_at: string;
+      created_at: string;
+    };
+    CreatedTeamInvitation: components["schemas"]["TeamInvitation"] & {
+      /** @description The link that adds the invitee, shown only here: whoever holds it can accept as the invited address's person, so hand it to them and nobody else */
+      accept_url: string;
+      /** @description Whether the invitation mail was queued; false where this deployment has no sender. `accept_url` works either way */
+      emailed: boolean;
+    };
+    CreateTeamInvitationRequest: {
+      /**
+       * Format: email
+       * @description The invitee's address
+       */
+      email: string;
+      /**
+       * @description The role they join with; owner is not invitable
+       * @enum {string}
+       */
+      role: "admin" | "developer" | "marketing";
+    };
+    RevokeTeamInvitationResponse: {
+      /** @enum {string} */
+      object: "invitation";
+      /** Format: uuid */
+      id: string;
+      /** @enum {boolean} */
+      deleted: true;
+    };
+    SendTeamInvitationAgainResponse: {
+      /** @enum {string} */
+      object: "invitation";
+      /** Format: uuid */
+      id: string;
+      expires_at: string;
+      /** @enum {boolean} */
+      emailed: true;
+    };
+    NotificationSettings: {
+      /** @enum {string} */
+      object: "notification_settings";
+      /** @description The switches of the person behind the request, by channel (`email`, `slack`) and notice. They are the person's and apply to every team they own */
+      preferences: {
+        [key: string]: {
+          [key: string]: boolean;
+        };
+      };
+      /** @description The team's owners, who get the owner notices */
+      owners: {
+        name: string;
+        email: string;
+      }[];
+      /** @description Addresses beyond the owners' that get the notices once confirmed; shown to owners only */
+      extra_addresses: {
+        /** Format: uuid */
+        id: string;
+        email: string;
+        confirmed_at: string | null;
+      }[];
+    };
+    SetNotificationPreferenceResponse: {
+      /** @enum {string} */
+      object: "notification_preference";
+      /** @enum {string} */
+      channel: "email" | "slack";
+      key: string;
+      enabled: boolean;
+    };
+    SetNotificationPreferenceRequest: {
+      /** @enum {string} */
+      channel: "email" | "slack";
+      /**
+       * @description The notice, as the dashboard's Notifications page lists them
+       * @enum {string}
+       */
+      key:
+        | "domain.verified"
+        | "domain.lost"
+        | "member.joined"
+        | "broadcast.sent"
+        | "broadcast.held_quota"
+        | "broadcast.held"
+        | "broadcast.first_send_held"
+        | "quota"
+        | "deliverability"
+        | "webhook.failing"
+        | "webhook.auto_disabled"
+        | "webhook.backlog"
+        | "inbox.attention"
+        | "billing.payment_failed"
+        | "billing.plan_activated"
+        | "billing.plan_changed"
+        | "billing.cancel_scheduled"
+        | "billing.cancel_reminder"
+        | "billing.downgraded";
+      enabled: boolean;
+    };
+    AddNotificationAddressResponse: {
+      /** @enum {string} */
+      object: "notification_address";
+      /** Format: uuid */
+      id: string;
+      /** @enum {boolean} */
+      confirmation_sent: true;
+    };
+    AddNotificationAddressRequest: {
+      email: string;
+    };
+    SendNotificationAddressAgainResponse: {
+      /** @enum {string} */
+      object: "notification_address";
+      /** Format: uuid */
+      id: string;
+      /** @enum {boolean} */
+      confirmation_sent: true;
+    };
+    RemoveNotificationAddressResponse: {
+      /** @enum {string} */
+      object: "notification_address";
+      /** Format: uuid */
+      id: string;
+      /** @enum {boolean} */
+      deleted: true;
+    };
+    Export: {
+      /** @enum {string} */
+      object: "export";
+      /** Format: uuid */
+      id: string;
+      resource: string;
+      /**
+       * @description `ready` until `expires_at`: the link opens the file, read from the live data when it is opened. `expired` after
+       * @enum {string}
+       */
+      status: "ready" | "expired";
+      created_at: string;
+      expires_at: string;
+      /** @description When the link was first opened */
+      downloaded_at: string | null;
+      /** @description The link that downloads the CSV; the URL itself is the credential, so treat it as a secret. Null once the export expired */
+      download_url: string | null;
+    };
+    CreateExportRequest: {
+      /**
+       * @description What to export: the same files the dashboard's Export buttons download
+       * @enum {string}
+       */
+      resource:
+        | "contacts"
+        | "broadcast-recipients"
+        | "unsubscribes"
+        | "automations"
+        | "domains"
+        | "api-keys"
+        | "logs"
+        | "log-events"
+        | "emails"
+        | "suppressions"
+        | "audit";
+      /** @description The filters the dashboard's export link carries in its query string (for contacts: search, status, segmentId, topicId, domainId; for emails: status, search, apiKeyId, domainId, since; for broadcast-recipients: broadcastId, bounced). Unknown filters are ignored */
+      filters?: {
+        [key: string]: string;
       };
     };
     ListLogsResponse: {
@@ -5760,6 +7267,10 @@ export interface components {
       /** @description On the shared inbox domain */
       shared: boolean;
       expires_at: string | null;
+      /** @description BillionSend extension: added to every email it sends */
+      signature: string | null;
+      /** @description BillionSend extension: from this time the inbox takes and sends no mail */
+      deactivate_at: string | null;
       /** @description Held messages not yet released */
       quarantined: number;
       /** @description Drafts waiting for a person */
@@ -5837,6 +7348,7 @@ export interface components {
         kind: "agent" | "human";
         shared: boolean;
         expires_at: string | null;
+        deactivate_at: string | null;
       }[];
     };
     UpdateInboxRequest: {
@@ -5845,6 +7357,10 @@ export interface components {
       from_name?: string;
       /** @description BillionSend extension: a new lifetime counted from now, "1h" to "365d"; null never expires */
       expires_in?: string | null;
+      /** @description BillionSend extension: plain text, up to 2,000 characters, added to every email the inbox sends (replies, forwards, new messages, drafts, SMTP, POST /emails), never to the copies it forwards to its owners. "" or null removes it. */
+      signature?: string | null;
+      /** @description BillionSend extension: an ISO 8601 time from which the inbox takes no mail (senders get 550 5.2.1) and sends none (403 inbox_deactivated); a past time stops it at once, null resumes it. What it holds stays readable. Changing it, to stop, postpone or resume, needs the owner, admin or developer role or a full access team key. */
+      deactivate_at?: string | null;
     };
     RemoveInboxResponse: {
       /** @enum {string} */
@@ -5926,6 +7442,69 @@ export interface components {
       send_cap: number | null;
       /** @description Forward every delivered message to these team member or owner addresses; team members only on the shared domain */
       forward_to: string[];
+    };
+    ListInboxForwardAddressesResponse: {
+      /** @enum {string} */
+      object: "list";
+      data: components["schemas"]["InboxForwardAddress"][];
+    };
+    InboxForwardAddress: {
+      /** @enum {string} */
+      object: "inbox_forward_address";
+      /** Format: uuid */
+      id: string;
+      address: string;
+      /** @description True once the person at the address followed the confirmation link */
+      confirmed: boolean;
+      confirmed_at: string | null;
+      created_at: string;
+    };
+    CreateInboxForwardAddressRequest: {
+      /** @description An address outside the team. It gets one email with a confirmation link; forward_to may name it only after its person follows the link, which also adds it to forward_to */
+      address: string;
+    };
+    RemoveInboxForwardAddressResponse: {
+      /** @enum {string} */
+      object: "inbox_forward_address";
+      /** Format: uuid */
+      id: string;
+      /** @enum {boolean} */
+      deleted: true;
+    };
+    InboxFiltersResponse: {
+      /** @enum {string} */
+      object: "inbox_filters";
+      inbox_id: string;
+      /** @description Reject mail at or above this spam score: 3 to 9, or null for none */
+      rejectSpamScore: number | null;
+      /** @description Strip attachments over this size in MB: 1, 5, 10 or 25, or null for none */
+      stripAttachmentsMb: number | null;
+      /** @description Keep the raw message this many days: 1, 7, 30 or 90, or null for the plan's window */
+      keepRawDays: number | null;
+    };
+    ReceivingFilters: {
+      /** @description Reject mail at or above this spam score: 3 to 9, or null for none */
+      rejectSpamScore: number | null;
+      /** @description Strip attachments over this size in MB: 1, 5, 10 or 25, or null for none */
+      stripAttachmentsMb: number | null;
+      /** @description Keep the raw message this many days: 1, 7, 30 or 90, or null for the plan's window */
+      keepRawDays: number | null;
+    };
+    InboxWebhookResponse: {
+      /** @enum {string} */
+      object: "inbox_webhook";
+      inbox_id: string;
+      /**
+       * Format: uuid
+       * @description The endpoint that hears the inbox now, if any
+       */
+      endpoint_id: string | null;
+      /** @description Whether that endpoint takes every inbox rather than being chosen for this one */
+      every_inbox: boolean;
+    };
+    SetInboxWebhookRequest: {
+      /** Format: uuid */
+      endpoint_id: string | null;
     };
     ListInboxLabelsResponse: {
       /** @enum {string} */
@@ -6064,6 +7643,15 @@ export interface components {
        * @enum {string}
        */
       folder?: "inbox" | "archive" | "spam" | "trash";
+    };
+    AssignThreadResponse: {
+      /** @enum {string} */
+      object: "thread_assignee";
+      thread_id: string;
+      user_id: string | null;
+    };
+    AssignThreadRequest: {
+      user_id: string | null;
     };
     InboxThreadLabels: {
       /** @enum {string} */
@@ -6602,15 +8190,18 @@ export interface components {
     AgentAccountStatus: {
       /** @enum {string} */
       object: "agent_account";
-      /** @enum {string} */
-      status: "unclaimed" | "claimed";
+      /**
+       * @description `unclaimed`: nobody owns the account and it is on the Free plan. `paid`: nobody owns it yet, but a plan the agent paid for runs, so its limits are the plan's (`GET /agent/billing`). `claimed`: a person owns it
+       * @enum {string}
+       */
+      status: "unclaimed" | "paid" | "claimed";
       /** @description Set while the account is unclaimed */
       claim: {
         expires_at: string;
         /** @description How many more times the claim link can be sent again */
         mails_left: number;
       } | null;
-      /** @description Set while the account is unclaimed */
+      /** @description Set while the account is `unclaimed`; a `paid` account has its plan's limits */
       limits: {
         receive_only: boolean;
         inboxes: number;
@@ -6626,6 +8217,95 @@ export interface components {
       object: "claim_email";
       /** @enum {string} */
       status: "queued";
+    };
+    AgentBilling: {
+      /** @enum {string} */
+      object: "agent_billing";
+      /** @description What the account has now */
+      plan: {
+        /** @enum {string} */
+        plan: "free" | "starter" | "pro" | "scale";
+        rung: string;
+        /** @description The subscription's status: none, active, past_due, canceled */
+        status: string;
+        /**
+         * @description How the plan bills now; null on Free
+         * @enum {string|null}
+         */
+        interval: "month" | "year" | null;
+        current_period_end: string | null;
+        /** @description When the plan ends if it was set to cancel */
+        cancel_at: string | null;
+      };
+      /** @description The plans that can be bought, at the price the 402 challenge asks */
+      plans: {
+        rung: string;
+        /** @enum {string} */
+        plan: "starter" | "pro" | "scale";
+        included_emails: number;
+        monthly_price_cents: number;
+        yearly_price_cents: number;
+      }[];
+      /** @description The invoice to pay with `POST /agent/billing/invoice`, or null */
+      payment_due: {
+        invoice_id: string;
+        amount_cents: number;
+        currency: string;
+        due_date: string | null;
+        /** @description When the plan is canceled if the invoice is still unpaid */
+        cancel_after: string | null;
+      } | null;
+      /** @description The latest payments, newest first */
+      payments: {
+        id: string;
+        /** @enum {string} */
+        kind: "plan" | "invoice";
+        /** @enum {string} */
+        status: "challenged" | "paid" | "activated" | "refunded" | "failed" | "expired";
+        amount_cents: number;
+        created_at: string;
+      }[];
+    };
+    /** @description The payment was received and is being applied; read `GET /agent/billing` again in a moment */
+    AgentPaymentProcessing: {
+      /** @enum {string} */
+      object: "agent_payment";
+      /** @enum {string} */
+      status: "processing";
+      payment_id: string;
+    };
+    AgentPlanRequest: {
+      /**
+       * @description The plan to buy, one of the `rung` keys in `plans`
+       * @enum {string}
+       */
+      rung:
+        | "starter"
+        | "pro_60k"
+        | "pro_120k"
+        | "scale_240k"
+        | "scale_600k"
+        | "scale_1_2m"
+        | "scale_1_8m"
+        | "scale_3m";
+      /**
+       * @description How the plan bills: every month, or every year at 10% off twelve months
+       * @default month
+       * @enum {string}
+       */
+      interval?: "month" | "year";
+    };
+    AgentPlanCancel: {
+      /** @enum {string} */
+      object: "agent_plan_cancel";
+      cancel: boolean;
+    };
+    AgentPlanCancelRequest: {
+      /**
+       * @description `true` ends the plan when the paid period ends; `false` takes that back
+       * @default true
+       */
+      cancel?: boolean;
     };
     SendEmailResponse: {
       /** Format: uuid */
@@ -7189,6 +8869,8 @@ export interface components {
   };
   pathItems: never;
 }
+export type VerifyDomainRequest = components["schemas"]["VerifyDomainRequest"];
+export type EnableForgeRequest = components["schemas"]["EnableForgeRequest"];
 export type RotateWebhookSecretRequest = components["schemas"]["RotateWebhookSecretRequest"];
 export type StopAutomationRequest = components["schemas"]["StopAutomationRequest"];
 export type SendInboxDraftRequest = components["schemas"]["SendInboxDraftRequest"];
@@ -7200,6 +8882,7 @@ export type CreateContactImportResponse = components["schemas"]["CreateContactIm
 export type CreateContactImportForm = components["schemas"]["CreateContactImportForm"];
 export type ListContactImportsResponse = components["schemas"]["ListContactImportsResponse"];
 export type ContactImport = components["schemas"]["ContactImport"];
+export type ContactCleanupResponse = components["schemas"]["ContactCleanupResponse"];
 export type ContactIdResponse = components["schemas"]["ContactIdResponse"];
 export type CreateContactRequest = components["schemas"]["CreateContactRequest"];
 export type BatchGetContactsResponse = components["schemas"]["BatchGetContactsResponse"];
@@ -7244,6 +8927,10 @@ export type RemoveBroadcastResponse = components["schemas"]["RemoveBroadcastResp
 export type SendBroadcastRequest = components["schemas"]["SendBroadcastRequest"];
 export type DuplicateBroadcastResponse = components["schemas"]["DuplicateBroadcastResponse"];
 export type CancelBroadcastResponse = components["schemas"]["CancelBroadcastResponse"];
+export type PauseBroadcastResponse = components["schemas"]["PauseBroadcastResponse"];
+export type ResumeBroadcastResponse = components["schemas"]["ResumeBroadcastResponse"];
+export type UnscheduleBroadcastResponse = components["schemas"]["UnscheduleBroadcastResponse"];
+export type TestBroadcastResponse = components["schemas"]["TestBroadcastResponse"];
 export type CreateBroadcastGroupResponse = components["schemas"]["CreateBroadcastGroupResponse"];
 export type CreateBroadcastGroupRequest = components["schemas"]["CreateBroadcastGroupRequest"];
 export type ListBroadcastGroupsResponse = components["schemas"]["ListBroadcastGroupsResponse"];
@@ -7263,6 +8950,7 @@ export type CreateDomainResponse = components["schemas"]["CreateDomainResponse"]
 export type CreateDomainRequest = components["schemas"]["CreateDomainRequest"];
 export type ListDomainsResponse = components["schemas"]["ListDomainsResponse"];
 export type GetDomainResponse = components["schemas"]["GetDomainResponse"];
+export type DomainConnectResponse = components["schemas"]["DomainConnectResponse"];
 export type UpdateDomainRequest = components["schemas"]["UpdateDomainRequest"];
 export type LogoResponse = components["schemas"]["LogoResponse"];
 export type UploadLogoForm = components["schemas"]["UploadLogoForm"];
@@ -7280,6 +8968,7 @@ export type CreateWebhookResponse = components["schemas"]["CreateWebhookResponse
 export type CreateWebhookRequest = components["schemas"]["CreateWebhookRequest"];
 export type ListWebhooksResponse = components["schemas"]["ListWebhooksResponse"];
 export type GetWebhookResponse = components["schemas"]["GetWebhookResponse"];
+export type TestWebhookResponse = components["schemas"]["TestWebhookResponse"];
 export type RotateWebhookSecretResponse = components["schemas"]["RotateWebhookSecretResponse"];
 export type ListWebhookEventsResponse = components["schemas"]["ListWebhookEventsResponse"];
 export type GetWebhookEventResponse = components["schemas"]["GetWebhookEventResponse"];
@@ -7308,6 +8997,8 @@ export type GetTemplateResponse = components["schemas"]["GetTemplateResponse"];
 export type TemplateVariable = components["schemas"]["TemplateVariable"];
 export type UpdateTemplateRequest = components["schemas"]["UpdateTemplateRequest"];
 export type RemoveTemplateResponse = components["schemas"]["RemoveTemplateResponse"];
+export type ReplayEventResponse = components["schemas"]["ReplayEventResponse"];
+export type ReplayDeadEventsResponse = components["schemas"]["ReplayDeadEventsResponse"];
 export type CreateEventResponse = components["schemas"]["CreateEventResponse"];
 export type CreateEventRequest = components["schemas"]["CreateEventRequest"];
 export type SendEventResponse = components["schemas"]["SendEventResponse"];
@@ -7334,6 +9025,9 @@ export type ValidateAutomationRequest = components["schemas"]["ValidateAutomatio
 export type SimulateAutomationResponse = components["schemas"]["SimulateAutomationResponse"];
 export type SimulateAutomationRequest = components["schemas"]["SimulateAutomationRequest"];
 export type CancelAutomationRunResponse = components["schemas"]["CancelAutomationRunResponse"];
+export type RetryAutomationRunResponse = components["schemas"]["RetryAutomationRunResponse"];
+export type RetryFailedAutomationRunsResponse = components["schemas"]["RetryFailedAutomationRunsResponse"];
+export type RetryFailedAutomationRunsRequest = components["schemas"]["RetryFailedAutomationRunsRequest"];
 export type AutomationMetricsResponse = components["schemas"]["AutomationMetricsResponse"];
 export type VerificationAvailabilityResponse = components["schemas"]["VerificationAvailabilityResponse"];
 export type EstimateVerificationResponse = components["schemas"]["EstimateVerificationResponse"];
@@ -7346,6 +9040,41 @@ export type VerificationRun = components["schemas"]["VerificationRun"];
 export type Brand = components["schemas"]["Brand"];
 export type UpdateBrandRequest = components["schemas"]["UpdateBrandRequest"];
 export type UsageResponse = components["schemas"]["UsageResponse"];
+export type Billing = components["schemas"]["Billing"];
+export type ListPlansResponse = components["schemas"]["ListPlansResponse"];
+export type PlanChangeResponse = components["schemas"]["PlanChangeResponse"];
+export type PlanChangeRequest = components["schemas"]["PlanChangeRequest"];
+export type OverageResponse = components["schemas"]["OverageResponse"];
+export type SetOverageRequest = components["schemas"]["SetOverageRequest"];
+export type SetAddonPacksResponse = components["schemas"]["SetAddonPacksResponse"];
+export type SetAddonPacksRequest = components["schemas"]["SetAddonPacksRequest"];
+export type CancelSubscriptionResponse = components["schemas"]["CancelSubscriptionResponse"];
+export type ResumeSubscriptionResponse = components["schemas"]["ResumeSubscriptionResponse"];
+export type PortalSessionResponse = components["schemas"]["PortalSessionResponse"];
+export type ListInvoicesResponse = components["schemas"]["ListInvoicesResponse"];
+export type Team = components["schemas"]["Team"];
+export type UpdateTeamRequest = components["schemas"]["UpdateTeamRequest"];
+export type ListTeamMembersResponse = components["schemas"]["ListTeamMembersResponse"];
+export type TeamMember = components["schemas"]["TeamMember"];
+export type UpdateTeamMemberResponse = components["schemas"]["UpdateTeamMemberResponse"];
+export type UpdateTeamMemberRequest = components["schemas"]["UpdateTeamMemberRequest"];
+export type RemoveTeamMemberResponse = components["schemas"]["RemoveTeamMemberResponse"];
+export type ListTeamInvitationsResponse = components["schemas"]["ListTeamInvitationsResponse"];
+export type TeamInvitation = components["schemas"]["TeamInvitation"];
+export type CreatedTeamInvitation = components["schemas"]["CreatedTeamInvitation"];
+export type CreateTeamInvitationRequest = components["schemas"]["CreateTeamInvitationRequest"];
+export type RevokeTeamInvitationResponse = components["schemas"]["RevokeTeamInvitationResponse"];
+export type SendTeamInvitationAgainResponse = components["schemas"]["SendTeamInvitationAgainResponse"];
+export type NotificationSettings = components["schemas"]["NotificationSettings"];
+export type SetNotificationPreferenceResponse = components["schemas"]["SetNotificationPreferenceResponse"];
+export type SetNotificationPreferenceRequest = components["schemas"]["SetNotificationPreferenceRequest"];
+export type AddNotificationAddressResponse = components["schemas"]["AddNotificationAddressResponse"];
+export type AddNotificationAddressRequest = components["schemas"]["AddNotificationAddressRequest"];
+export type SendNotificationAddressAgainResponse =
+  components["schemas"]["SendNotificationAddressAgainResponse"];
+export type RemoveNotificationAddressResponse = components["schemas"]["RemoveNotificationAddressResponse"];
+export type Export = components["schemas"]["Export"];
+export type CreateExportRequest = components["schemas"]["CreateExportRequest"];
 export type ListLogsResponse = components["schemas"]["ListLogsResponse"];
 export type GetLogResponse = components["schemas"]["GetLogResponse"];
 export type ListOAuthGrantsResponse = components["schemas"]["ListOAuthGrantsResponse"];
@@ -7361,6 +9090,14 @@ export type InboxAgent = components["schemas"]["InboxAgent"];
 export type UpdateInboxAgentResponse = components["schemas"]["UpdateInboxAgentResponse"];
 export type UpdateInboxAgentRequest = components["schemas"]["UpdateInboxAgentRequest"];
 export type InboxSafety = components["schemas"]["InboxSafety"];
+export type ListInboxForwardAddressesResponse = components["schemas"]["ListInboxForwardAddressesResponse"];
+export type InboxForwardAddress = components["schemas"]["InboxForwardAddress"];
+export type CreateInboxForwardAddressRequest = components["schemas"]["CreateInboxForwardAddressRequest"];
+export type RemoveInboxForwardAddressResponse = components["schemas"]["RemoveInboxForwardAddressResponse"];
+export type InboxFiltersResponse = components["schemas"]["InboxFiltersResponse"];
+export type ReceivingFilters = components["schemas"]["ReceivingFilters"];
+export type InboxWebhookResponse = components["schemas"]["InboxWebhookResponse"];
+export type SetInboxWebhookRequest = components["schemas"]["SetInboxWebhookRequest"];
 export type ListInboxLabelsResponse = components["schemas"]["ListInboxLabelsResponse"];
 export type InboxLabel = components["schemas"]["InboxLabel"];
 export type CreateInboxLabelRequest = components["schemas"]["CreateInboxLabelRequest"];
@@ -7370,6 +9107,8 @@ export type SearchInboxThreadsResponse = components["schemas"]["SearchInboxThrea
 export type ListInboxThreadsResponse = components["schemas"]["ListInboxThreadsResponse"];
 export type InboxThread = components["schemas"]["InboxThread"];
 export type UpdateInboxThreadRequest = components["schemas"]["UpdateInboxThreadRequest"];
+export type AssignThreadResponse = components["schemas"]["AssignThreadResponse"];
+export type AssignThreadRequest = components["schemas"]["AssignThreadRequest"];
 export type InboxThreadLabels = components["schemas"]["InboxThreadLabels"];
 export type AddInboxThreadLabelsRequest = components["schemas"]["AddInboxThreadLabelsRequest"];
 export type SetInboxThreadLabelsRequest = components["schemas"]["SetInboxThreadLabelsRequest"];
@@ -7396,6 +9135,11 @@ export type AgentSignupResponse = components["schemas"]["AgentSignupResponse"];
 export type AgentSignupRequest = components["schemas"]["AgentSignupRequest"];
 export type AgentAccountStatus = components["schemas"]["AgentAccountStatus"];
 export type AgentClaimEmail = components["schemas"]["AgentClaimEmail"];
+export type AgentBilling = components["schemas"]["AgentBilling"];
+export type AgentPaymentProcessing = components["schemas"]["AgentPaymentProcessing"];
+export type AgentPlanRequest = components["schemas"]["AgentPlanRequest"];
+export type AgentPlanCancel = components["schemas"]["AgentPlanCancel"];
+export type AgentPlanCancelRequest = components["schemas"]["AgentPlanCancelRequest"];
 export type SendEmailResponse = components["schemas"]["SendEmailResponse"];
 export type SendEmailRequest = components["schemas"]["SendEmailRequest"];
 export type BatchEmailResponse = components["schemas"]["BatchEmailResponse"];
@@ -7969,6 +9713,59 @@ export interface operations {
       };
       /** @description Not found */
       404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "contacts.unreachable.remove": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The clean-up job */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ContactCleanupResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
           [name: string]: unknown;
@@ -9802,7 +11599,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description A key held to one domain bound this to another domain, or unbound it; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      /** @description A key held to one domain bound this to another domain, or unbound it, or the team is at its segment limit (plan_limit_reached); refused to a sending-only key, a key held to one inbox (restricted_api_key) */
       403: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -10952,6 +12749,316 @@ export interface operations {
       };
     };
   };
+  "broadcasts.pause": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The broadcast is paused */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PauseBroadcastResponse"];
+        };
+      };
+      /** @description The broadcast is not sending */
+      400: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Broadcast not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "broadcasts.resume": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The broadcast is sending again */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResumeBroadcastResponse"];
+        };
+      };
+      /** @description The broadcast is not paused, or BillionSend paused it */
+      400: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Broadcast not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "broadcasts.unschedule": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The broadcast is a draft again */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UnscheduleBroadcastResponse"];
+        };
+      };
+      /** @description The broadcast is not scheduled, or its time has come */
+      400: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Broadcast not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The broadcast belongs to a group */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "broadcasts.test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The test email was accepted for sending */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestBroadcastResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description No person stands behind this key to send the test to; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Broadcast not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The broadcast has no content, or its sender is refused */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Ten test sends an hour, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   "broadcastGroups.list": {
     parameters: {
       query?: {
@@ -11615,7 +13722,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description A key held to one domain bound this to another domain, or unbound it; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      /** @description A key held to one domain bound this to another domain, or unbound it, or the team is at its topic limit (plan_limit_reached); refused to a sending-only key, a key held to one inbox (restricted_api_key) */
       403: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -12244,6 +14351,71 @@ export interface operations {
       };
     };
   };
+  "domains.connect": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Whether one step is on offer, with the link or the reason it is not */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DomainConnectResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found, or a domain other than the one the calling key is held to */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too many domain checks from this team; retry after the Retry-After seconds, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   "domains.verify": {
     parameters: {
       query?: never;
@@ -12295,7 +14467,92 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
+      /** @description `scope` names `forge`, which no domain has enabled (forge_not_enabled) */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Too many domain checks from this team; retry after the Retry-After seconds, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "domains.forge.enable": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Never returned: there is no Forge to enable, so the answer is 422 */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GetDomainResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The team's subdomain of the shared domain, which is read-only; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found, or a domain other than the one the calling key is held to */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Forge is not available (forge_unavailable), or the body is invalid */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
       429: {
         headers: {
           /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
@@ -13274,6 +15531,71 @@ export interface operations {
         };
       };
       /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "webhooks.test": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The test event's outcome */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TestWebhookResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Ten test events a minute, or the rate limit (rate_limit_exceeded, with Retry-After) */
       429: {
         headers: {
           /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
@@ -14316,7 +16638,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Template created. Every save through the API is live and publishes a new version, so status is always published. The dashboard editor keeps a working copy and publishes on request, with a version history. */
+      /** @description Template created as a draft. A save writes the working copy only: a new template is a draft (status draft) and a sent-with template must be published first with POST /templates/{id}/publish. Edits to a published template leave it published with has_unpublished_versions true until the next publish; sends keep using the last published version. The dashboard editor works on the same copy and lists every published version. */
       200: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -14336,7 +16658,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      /** @description The team is at its template limit (plan_limit_reached); refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
       403: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -14392,7 +16714,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Template by id or alias. Every save through the API is live and publishes a new version, so status is always published. The dashboard editor keeps a working copy and publishes on request, with a version history. */
+      /** @description Template by id or alias. A save writes the working copy only: a new template is a draft (status draft) and a sent-with template must be published first with POST /templates/{id}/publish. Edits to a published template leave it published with has_unpublished_versions true until the next publish; sends keep using the last published version. The dashboard editor works on the same copy and lists every published version. */
       200: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -14528,7 +16850,7 @@ export interface operations {
       };
     };
     responses: {
-      /** @description Template updated (live immediately) */
+      /** @description Template working copy updated. A save writes the working copy only: a new template is a draft (status draft) and a sent-with template must be published first with POST /templates/{id}/publish. Edits to a published template leave it published with has_unpublished_versions true until the next publish; sends keep using the last published version. The dashboard editor works on the same copy and lists every published version. */
       200: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -14614,7 +16936,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description No-op kept for SDK compatibility. Every save through the API is live and publishes a new version, so status is always published. The dashboard editor keeps a working copy and publishes on request, with a version history. */
+      /** @description Template published: its working copy becomes the next version, and sends with the template use it from now on. A save writes the working copy only: a new template is a draft (status draft) and a sent-with template must be published first with POST /templates/{id}/publish. Edits to a published template leave it published with has_unpublished_versions true until the next publish; sends keep using the last published version. The dashboard editor works on the same copy and lists every published version. */
       200: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -14680,7 +17002,73 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Copy named "<name> (copy)" with no alias; returns the new template id */
+      /** @description Copy named "<name> (copy)" with no alias, as a draft; returns the new template id. Publish it to send with it. */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TemplateIdResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The team is at its template limit (plan_limit_reached); refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "templates.versions.restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        version: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The template, restored */
       200: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -14710,8 +17098,136 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Not found */
+      /** @description The template or the version was not found */
       404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "events.inbox.replay": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description How many events went back to the matcher */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReplayEventResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description No such event in this team */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The event is neither dead nor dropped */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "events.inbox.replayDead": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description How many events went back to the matcher */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ReplayDeadEventsResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
           [name: string]: unknown;
@@ -16097,6 +18613,164 @@ export interface operations {
       };
     };
   };
+  "automations.runs.retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Automation id */
+        id: string;
+        /** @description Run id */
+        run_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The run was queued to go on */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RetryAutomationRunResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The run did not fail on our side */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "automations.runs.retryFailed": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Automation id */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["RetryFailedAutomationRunsRequest"];
+      };
+    };
+    responses: {
+      /** @description How many runs were queued to go on */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RetryFailedAutomationRunsResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   "automations.metrics": {
     parameters: {
       query?: {
@@ -16861,6 +19535,1846 @@ export interface operations {
       };
       /** @description Restricted API key; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
       403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "billing.get": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The plan and its billing state */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Billing"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "billing.plans.list": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The plan ladder */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListPlansResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "billing.plan.change": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PlanChangeRequest"];
+      };
+    };
+    responses: {
+      /** @description What happened to the plan, and where to pay when payment is needed */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PlanChangeResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, a role without billing access, or upgrades held; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The subscription cannot take that move now */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Billing is not available here */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "billing.overage.set": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetOverageRequest"];
+      };
+    };
+    responses: {
+      /** @description The switch as it stands now */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OverageResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, a role without billing access, or upgrades held; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The team has no live monthly subscription */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Billing is not available here */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "billing.addons.set": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetAddonPacksRequest"];
+      };
+    };
+    responses: {
+      /** @description What happened to the packs */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SetAddonPacksResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, a role without billing access, or upgrades held; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The team has no live subscription, or a plan change is waiting */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error, or more packs than the team may hold */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Billing is not available here */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "billing.subscription.cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description When the subscription ends; null while it renews */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CancelSubscriptionResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, a role without billing access, or upgrades held; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The team has no live subscription */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Billing is not available here */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "billing.subscription.resume": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description When the subscription ends; null while it renews */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResumeSubscriptionResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, a role without billing access, or upgrades held; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The team has no live subscription */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Billing is not available here */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "billing.portal.create": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The portal link */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PortalSessionResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or a role without billing access; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The team has no billing customer yet */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Billing is not available here */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "billing.invoices.list": {
+    parameters: {
+      query?: {
+        /** @description Invoices per page, newest first */
+        limit?: number;
+        /** @description An invoice id: the page that follows it */
+        after?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description A page of invoices */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListInvoicesResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or a role without billing access; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Billing is not available here */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "team.get": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The team */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Team"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "team.update": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateTeamRequest"];
+      };
+    };
+    responses: {
+      /** @description The team now */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Team"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or a role without manage access; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Team not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "team.members.list": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The members */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListTeamMembersResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "team.members.remove": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The member was removed */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RemoveTeamMemberResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, a role without manage access, or the owner role; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description No such member */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The person behind the request cannot remove themself */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "team.members.update": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateTeamMemberRequest"];
+      };
+    };
+    responses: {
+      /** @description The member's new role */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UpdateTeamMemberResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, a role without manage access, or the owner role; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description No such member */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "team.invitations.list": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The pending invitations, newest first */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListTeamInvitationsResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or a role without manage access; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "team.invitations.create": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateTeamInvitationRequest"];
+      };
+    };
+    responses: {
+      /** @description The invitation and its accept link */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreatedTeamInvitation"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, a role without manage access, or an unavailable team; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The address already has a pending invitation */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The team or the person reached the invitation cap, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Invitations are not available here */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "team.invitations.revoke": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The invitation was revoked */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RevokeTeamInvitationResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or a role without manage access; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description No such pending invitation */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "team.invitations.sendAgain": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The invitation mail was queued */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SendTeamInvitationAgainResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, a role without manage access, or an unavailable team; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description No such pending invitation */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too soon, too many sends, or the hourly budget, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description This deployment has no sender for invitation mail */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "notifications.get": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The notification settings */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["NotificationSettings"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "notifications.preferences.set": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetNotificationPreferenceRequest"];
+      };
+    };
+    responses: {
+      /** @description The switch as it stands now */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SetNotificationPreferenceResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, or no person stands behind this key; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "notifications.addresses.add": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddNotificationAddressRequest"];
+      };
+    };
+    responses: {
+      /** @description The address was added and its confirmation mail queued */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AddNotificationAddressResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or a role other than owner; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The address is already on the list, or is an owner */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Five addresses, or the hourly mail budget, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description This deployment has no sender for confirmation mail */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "notifications.addresses.sendAgain": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The confirmation mail was queued */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SendNotificationAddressAgainResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or a role other than owner; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description No unconfirmed address with that id */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too soon, too many sends, or the hourly mail budget, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description This deployment has no sender for confirmation mail */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "notifications.addresses.remove": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The address was removed */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RemoveNotificationAddressResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or a role other than owner; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "exports.create": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateExportRequest"];
+      };
+    };
+    responses: {
+      /** @description The export, ready to download */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Export"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key, or a role that may not export this resource; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The team has too many exports open, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Exports are not available here */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "exports.get": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The export */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Export"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description No such export in this team */
+      404: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
           [name: string]: unknown;
@@ -17995,6 +22509,468 @@ export interface operations {
       };
     };
   };
+  "inboxes.forwardAddresses.list": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Forward addresses */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListInboxForwardAddressesResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.forwardAddresses.create": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateInboxForwardAddressRequest"];
+      };
+    };
+    responses: {
+      /** @description Address added, confirmation email queued */
+      201: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InboxForwardAddress"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or role; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The address is already on the inbox */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not an email address, an address that needs no confirmation, or the inbox's 5 addresses are used */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too many addresses added this hour, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.forwardAddresses.sendConfirmation": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+        /** @description The forward address ID */
+        address_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Confirmation email queued */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InboxForwardAddress"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or role; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The address is already confirmed */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Sent too many times, or too soon, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.forwardAddresses.delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+        /** @description The forward address ID */
+        address_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Address removed */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RemoveInboxForwardAddressResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or role; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.filters.set": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ReceivingFilters"];
+      };
+    };
+    responses: {
+      /** @description The filters now in force */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InboxFiltersResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or role; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.webhook.set": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SetInboxWebhookRequest"];
+      };
+    };
+    responses: {
+      /** @description The endpoint that hears the inbox now */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InboxWebhookResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key or role; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Inbox or endpoint not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   "inboxes.labels.list": {
     parameters: {
       query?: never;
@@ -18717,6 +23693,88 @@ export interface operations {
       };
     };
   };
+  "inboxes.threads.assign": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+        /** @description The thread ID */
+        thread_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AssignThreadRequest"];
+      };
+    };
+    responses: {
+      /** @description The thread's assignee now */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AssignThreadResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Inbox, thread or member not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   "inboxes.threads.labels.set": {
     parameters: {
       query?: never;
@@ -19368,6 +24426,149 @@ export interface operations {
         };
       };
       /** @description Too many waits at once, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.messages.import": {
+    parameters: {
+      query: {
+        /** @description When the source mailbox received the message (ISO 8601). A time in the future counts as now. */
+        received_at: string;
+        /** @description The source mailbox's id of the thread this message belonged to. Messages sent with the same key land in one thread of this inbox. Without it the message is threaded by its References and In-Reply-To headers. */
+        thread_key?: string;
+        /** @description Whether the source mailbox had the message read (default false). */
+        read?: "true" | "false";
+      };
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "message/rfc822": string;
+      };
+    };
+    responses: {
+      /** @description The inbox already held this message */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            object: "inbox_import";
+            /**
+             * Format: uuid
+             * @description The ID of the stored email
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The thread it is in
+             */
+            thread_id: string;
+            /**
+             * @description duplicate: this inbox already held the same bytes; nothing changed
+             * @enum {string}
+             */
+            status: "imported" | "duplicate";
+          };
+        };
+      };
+      /** @description Message imported */
+      201: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            object: "inbox_import";
+            /**
+             * Format: uuid
+             * @description The ID of the stored email
+             */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The thread it is in
+             */
+            thread_id: string;
+            /**
+             * @description duplicate: this inbox already held the same bytes; nothing changed
+             * @enum {string}
+             */
+            status: "imported" | "duplicate";
+          };
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The plan's received-mail storage is full, or the key may not import; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Inbox not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The body is over 25 MiB */
+      413: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description No message in the body, a bad parameter, a message over the plan's size, or one older than the retention window */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
       429: {
         headers: {
           /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
@@ -20738,6 +25939,336 @@ export interface operations {
       };
     };
   };
+  "agent.billing.get": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The account's billing */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentBilling"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The account was claimed */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "agent.billing.subscribe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentPlanRequest"];
+      };
+    };
+    responses: {
+      /** @description The payment was applied; the account as it is now */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentBilling"];
+        };
+      };
+      /** @description The payment was received and is being applied */
+      202: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentPaymentProcessing"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Payment required: the body and `WWW-Authenticate: Payment` header carry the challenge to pay; repeat the request with the credential in `Payment-Authorization` */
+      402: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key); refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The account was claimed (`already_claimed`), already has a plan (`plan_already_active`) or has no invoice to pay (`no_invoice_due`) */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too many payment challenges for this account this hour, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Payments are not available on this instance */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "agent.billing.payInvoice": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The payment was applied; the account as it is now */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentBilling"];
+        };
+      };
+      /** @description The payment was received and is being applied */
+      202: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentPaymentProcessing"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Payment required: the body and `WWW-Authenticate: Payment` header carry the challenge to pay; repeat the request with the credential in `Payment-Authorization` */
+      402: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key); refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The account was claimed (`already_claimed`), already has a plan (`plan_already_active`) or has no invoice to pay (`no_invoice_due`) */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too many payment challenges for this account this hour, or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Payments are not available on this instance */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "agent.billing.cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["AgentPlanCancelRequest"];
+      };
+    };
+    responses: {
+      /** @description The plan's end was set or taken back */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentPlanCancel"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The account was claimed, or has no plan to cancel */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Payments are not available on this instance */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   "emails.list": {
     parameters: {
       query?: {
@@ -21317,6 +26848,10 @@ export interface operations {
         wait?: number;
         /** @description BillionSend extension: only mail received after this instant; with wait it means mail that became visible after it (delivered, or released from screening), and with no cursor it defaults to one minute before the request */
         since?: string;
+        /** @description Only mail received at or after this ISO 8601 date (the start of that UTC day) or datetime */
+        start_date?: string;
+        /** @description Only mail received at or before this ISO 8601 datetime; a date alone means the end of that UTC day */
+        end_date?: string;
         /** @description BillionSend extension: only mail delivered into this inbox, by inbox ID or email address (as in the /inboxes/{inbox_id} paths) */
         inbox_id?: string;
         /** @description BillionSend extension: only mail with this address in received_for */

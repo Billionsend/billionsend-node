@@ -95,12 +95,16 @@ export interface CallInit<P extends ApiPath, M extends HttpMethod> {
   body?: RequestBody<P, M>;
   /** The body of an operation that takes `multipart/form-data`; the content type, with its boundary, is set by `fetch`. */
   form?: FormData;
+  /** The body of an operation that takes a raw content type (such as `message/rfc822`) instead of JSON. */
+  raw?: { contentType: string; data: Blob };
   headers?: Record<string, string | undefined>;
   /** The operation honours `Idempotency-Key`: one is always sent, `idempotencyKey` or a new one. */
   idempotent?: boolean;
   idempotencyKey?: string;
   /** Not repeated after a 5xx or a dropped connection even though its method is repeatable (a 429 still is). */
   noRepeat?: boolean;
+  /** Repeated after a 5xx or a dropped connection although its method is not repeatable: the API answers a repeat with the first result. */
+  repeatable?: boolean;
   options?: RequestOptions;
   /** `false` for the few operations that take no API key. */
   auth?: boolean;
@@ -280,10 +284,13 @@ export class Core {
       ...lowerCaseKeys(options.headers),
       ...lowerCaseKeys(init.headers),
     };
-    let body: string | FormData | undefined;
+    let body: string | FormData | Blob | undefined;
     if (init.form !== undefined) {
       body = init.form;
       delete headers["content-type"];
+    } else if (init.raw !== undefined) {
+      body = init.raw.data;
+      headers["content-type"] = init.raw.contentType;
     } else if (init.body !== undefined) {
       body = JSON.stringify(init.body);
       headers["content-type"] = "application/json";
@@ -306,7 +313,8 @@ export class Core {
     }
 
     const keyed = headers["idempotency-key"] !== undefined;
-    const safeToRepeat = (IDEMPOTENT_METHODS.has(method) && init.noRepeat !== true) || keyed;
+    const safeToRepeat =
+      (IDEMPOTENT_METHODS.has(method) && init.noRepeat !== true) || keyed || init.repeatable === true;
     const maxRetries = options.maxRetries ?? this.maxRetries;
     const timeoutMs = options.timeoutMs ?? this.timeoutMs;
 
@@ -329,7 +337,7 @@ export class Core {
     method: string,
     url: string,
     headers: Record<string, string>,
-    body: string | FormData | undefined,
+    body: string | FormData | Blob | undefined,
     timeoutMs: number,
     signal: AbortSignal | undefined,
     stream: boolean,

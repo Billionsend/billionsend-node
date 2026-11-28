@@ -201,6 +201,20 @@ export class InboxThreads extends Resource {
   readonly labels: ThreadLabels = new ThreadLabels(this.core);
   readonly emails: ThreadEmails = new ThreadEmails(this.core);
 
+  /** `PUT /inboxes/{inbox_id}/threads/{thread_id}/assignee` */
+  assign(
+    inboxId: string,
+    threadId: string,
+    payload: RequestBody<"/inboxes/{inbox_id}/threads/{thread_id}/assignee", "put">,
+    options?: RequestOptions,
+  ) {
+    return this.core.request("put", "/inboxes/{inbox_id}/threads/{thread_id}/assignee", {
+      path: { inbox_id: inboxId, thread_id: threadId },
+      body: payload,
+      options,
+    });
+  }
+
   /** `GET /inboxes/{inbox_id}/threads` */
   list(
     inboxId: string,
@@ -271,6 +285,98 @@ export class InboxThreads extends Resource {
   delete(inboxId: string, threadId: string, options?: RequestOptions) {
     return this.core.request("delete", "/inboxes/{inbox_id}/threads/{thread_id}", {
       path: { inbox_id: inboxId, thread_id: threadId },
+      options,
+    });
+  }
+}
+
+export class InboxForwardAddresses extends Resource {
+  /** `GET /inboxes/{inbox_id}/forward-addresses` */
+  list(inboxId: string, options?: RequestOptions) {
+    return this.core.request("get", "/inboxes/{inbox_id}/forward-addresses", {
+      path: { inbox_id: inboxId },
+      options,
+    });
+  }
+
+  /** `POST /inboxes/{inbox_id}/forward-addresses` */
+  create(
+    inboxId: string,
+    payload: RequestBody<"/inboxes/{inbox_id}/forward-addresses", "post">,
+    options?: RequestOptions,
+  ) {
+    return this.core.request("post", "/inboxes/{inbox_id}/forward-addresses", {
+      path: { inbox_id: inboxId },
+      body: payload,
+      options,
+    });
+  }
+
+  /** `POST /inboxes/{inbox_id}/forward-addresses/{address_id}/confirmation`: sends the confirmation message again. */
+  sendConfirmation(inboxId: string, addressId: string, options?: RequestOptions) {
+    return this.core.request("post", "/inboxes/{inbox_id}/forward-addresses/{address_id}/confirmation", {
+      path: { inbox_id: inboxId, address_id: addressId },
+      options,
+    });
+  }
+
+  /** `DELETE /inboxes/{inbox_id}/forward-addresses/{address_id}` */
+  delete(inboxId: string, addressId: string, options?: RequestOptions) {
+    return this.core.request("delete", "/inboxes/{inbox_id}/forward-addresses/{address_id}", {
+      path: { inbox_id: inboxId, address_id: addressId },
+      options,
+    });
+  }
+}
+
+export class InboxFilters extends Resource {
+  /** `PUT /inboxes/{inbox_id}/filters` */
+  set(inboxId: string, payload: RequestBody<"/inboxes/{inbox_id}/filters", "put">, options?: RequestOptions) {
+    return this.core.request("put", "/inboxes/{inbox_id}/filters", {
+      path: { inbox_id: inboxId },
+      body: payload,
+      options,
+    });
+  }
+}
+
+export class InboxWebhook extends Resource {
+  /** `PUT /inboxes/{inbox_id}/webhook` */
+  set(inboxId: string, payload: RequestBody<"/inboxes/{inbox_id}/webhook", "put">, options?: RequestOptions) {
+    return this.core.request("put", "/inboxes/{inbox_id}/webhook", {
+      path: { inbox_id: inboxId },
+      body: payload,
+      options,
+    });
+  }
+}
+
+/** One historic message, in RFC 5322 form: its text, its bytes or a `Blob`. */
+export type RawMessage = string | Uint8Array | ArrayBuffer | Blob;
+
+export class InboxMessages extends Resource {
+  /**
+   * `POST /inboxes/{inbox_id}/messages/import`: writes one historic message (at
+   * most 25 MiB, sent as `message/rfc822`) into the inbox, to move a mailbox over
+   * from another provider. It is not receiving: nothing is announced and no
+   * allowance is spent. Sending the same bytes again changes nothing (the API
+   * answers `duplicate`), so the request is repeated after a 5xx or a dropped
+   * connection.
+   */
+  import(
+    inboxId: string,
+    message: RawMessage,
+    params: QueryParams<"/inboxes/{inbox_id}/messages/import", "post">,
+    options?: RequestOptions,
+  ) {
+    return this.core.request("post", "/inboxes/{inbox_id}/messages/import", {
+      path: { inbox_id: inboxId },
+      query: params,
+      raw: {
+        contentType: "message/rfc822",
+        data: message instanceof Blob ? message : new Blob([message as BlobPart]),
+      },
+      repeatable: true,
       options,
     });
   }
@@ -489,6 +595,10 @@ export class Inboxes extends Resource {
   readonly labels: InboxLabels = new InboxLabels(this.core);
   readonly threads: InboxThreads = new InboxThreads(this.core);
   readonly quarantine: InboxQuarantine = new InboxQuarantine(this.core);
+  readonly forwardAddresses: InboxForwardAddresses = new InboxForwardAddresses(this.core);
+  readonly filters: InboxFilters = new InboxFilters(this.core);
+  readonly webhook: InboxWebhook = new InboxWebhook(this.core);
+  readonly messages: InboxMessages = new InboxMessages(this.core);
   readonly codes: InboxCodes = new InboxCodes(this.core);
   readonly drafts: InboxDrafts = new InboxDrafts(this.core);
   readonly events: InboxEvents = new InboxEvents(this.core);

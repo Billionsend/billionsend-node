@@ -26,6 +26,27 @@ export class AutomationRuns extends Resource {
     });
   }
 
+  /** `POST /automations/{id}/runs/{run_id}/retry` */
+  retry(id: string, runId: string, options?: RequestOptions) {
+    return this.core.request("post", "/automations/{id}/runs/{run_id}/retry", {
+      path: { id, run_id: runId },
+      options,
+    });
+  }
+
+  /** `POST /automations/{id}/runs/retry-failed`: retries the runs that failed with an internal error. */
+  retryFailed(
+    id: string,
+    payload?: RequestBody<"/automations/{id}/runs/retry-failed", "post">,
+    options?: RequestOptions,
+  ) {
+    return this.core.request("post", "/automations/{id}/runs/retry-failed", {
+      path: { id },
+      body: payload,
+      options,
+    });
+  }
+
   /** `POST /automations/{id}/runs/{run_id}/cancel` */
   cancel(id: string, runId: string, options?: RequestOptions) {
     return this.core.request("post", "/automations/{id}/runs/{run_id}/cancel", {
@@ -97,7 +118,21 @@ export class Automations extends Resource {
   }
 }
 
+export class InboxEventReplay extends Resource {
+  /** `POST /events/inbox/{id}/replay` */
+  replay(id: string, options?: RequestOptions) {
+    return this.core.request("post", "/events/inbox/{id}/replay", { path: { id }, options });
+  }
+
+  /** `POST /events/inbox/replay-dead`: sends every dead event of the last 14 days back to the matcher. */
+  replayDead(options?: RequestOptions) {
+    return this.core.request("post", "/events/inbox/replay-dead", { options });
+  }
+}
+
 export class Events extends Resource {
+  readonly inbox: InboxEventReplay = new InboxEventReplay(this.core);
+
   /** `POST /events`: defines a custom event. */
   create(payload: RequestBody<"/events", "post">, options?: RequestOptions) {
     return this.core.request("post", "/events", { body: payload, options });

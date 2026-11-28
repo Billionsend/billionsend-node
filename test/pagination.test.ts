@@ -53,6 +53,23 @@ describe("listAll", () => {
     ]);
   });
 
+  it("walks the invoices newest first, by the id of the last one", async () => {
+    mock.reply("GET /billing/invoices", {
+      status: 200,
+      body: listPage("GET /billing/invoices", [ids[0] as string, ids[1] as string], true),
+    });
+    mock.reply("GET /billing/invoices", {
+      status: 200,
+      body: listPage("GET /billing/invoices", [ids[2] as string], false),
+    });
+    const seen: string[] = [];
+    for await (const invoice of client().billing.invoices.listAll({ limit: 2 })) seen.push(invoice.id);
+    expect(seen).toEqual(ids);
+    expect(
+      mock.hitsFor("GET /billing/invoices").map((hit) => Object.fromEntries(hit.url.searchParams)),
+    ).toEqual([{ limit: "2" }, { limit: "2", after: ids[1] }]);
+  });
+
   it("walks backward with before = the first id when started with before", async () => {
     mock.reply("GET /domains", {
       status: 200,

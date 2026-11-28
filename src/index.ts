@@ -29,6 +29,7 @@ export type { BatchRequestOptions, BatchSendOptions, BatchValidation } from "./r
 export type { UploadLogoParams } from "./resources/brand.js";
 export type { CreateContactImportParams } from "./resources/contacts.js";
 export type { EmailMetrics, SendEmailParams } from "./resources/emails.js";
+export type { RawMessage } from "./resources/inboxes.js";
 export {
   EventStream,
   type EventStreamOptions,

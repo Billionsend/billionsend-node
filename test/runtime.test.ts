@@ -931,6 +931,73 @@ describe("logo uploads", () => {
   });
 });
 
+describe("message import", () => {
+  const MESSAGE = "From: ana@example.com\r\nSubject: Old\r\n\r\nHello\r\n";
+  const PARAMS = { received_at: "2024-05-01T10:00:00Z", read: "true" } as const;
+
+  /** A scripted client: `answers` in order; every call's URL, content type and body bytes recorded. */
+  function recording(answers: Response[]) {
+    const seen: { url: string; contentType: string | null; bytes: Uint8Array }[] = [];
+    let at = 0;
+    const fetchImpl = (async (url: RequestInfo | URL, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      const body = init?.body as Blob;
+      seen.push({
+        url: String(url),
+        contentType: headers.get("content-type"),
+        bytes: new Uint8Array(await body.arrayBuffer()),
+      });
+      return (answers[at++] ?? answers.at(-1)) as Response;
+    }) as typeof fetch;
+    return { seen, bs: new BillionSend({ apiKey: KEY, baseUrl: BASE, fetch: fetchImpl, maxRetries: 2 }) };
+  }
+  const imported = () => json(201, okBody("POST /inboxes/{inbox_id}/messages/import"));
+
+  it("sends the message as message/rfc822 with its bytes untouched, whether text, bytes or a Blob", async () => {
+    const raw = Uint8Array.from([
+      0x53, 0x75, 0x62, 0x6a, 0x3a, 0x20, 0xff, 0xfe, 0x0d, 0x0a, 0x0d, 0x0a, 0x00,
+    ]);
+    for (const [message, bytes] of [
+      [MESSAGE, new TextEncoder().encode(MESSAGE)],
+      [raw, raw],
+      [raw.buffer.slice(0) as ArrayBuffer, raw],
+      [new Blob([raw]), raw],
+    ] as const) {
+      const { seen, bs } = recording([imported()]);
+      const result = await bs.inboxes.messages.import("support@example.com", message, PARAMS);
+      expect(result.error).toBeNull();
+      expect(seen).toHaveLength(1);
+      expect(seen[0]?.contentType).toBe("message/rfc822");
+      expect(Array.from(seen[0]?.bytes ?? [])).toEqual(Array.from(bytes));
+      expect(seen[0]?.url).toBe(
+        `${BASE}/inboxes/support%40example.com/messages/import?received_at=2024-05-01T10%3A00%3A00Z&read=true`,
+      );
+    }
+  });
+
+  it("repeats after a 5xx or a dropped connection: the same bytes again answer duplicate", async () => {
+    const unavailable = json(503, refused(503, "unavailable", "Try later"), { "retry-after": "0" });
+    const failed = recording([unavailable, imported()]);
+    expect((await failed.bs.inboxes.messages.import("i", MESSAGE, PARAMS)).error).toBeNull();
+    expect(failed.seen).toHaveLength(2);
+    expect(failed.seen[1]?.bytes).toEqual(failed.seen[0]?.bytes);
+
+    let calls = 0;
+    const bs = new BillionSend({
+      apiKey: KEY,
+      baseUrl: BASE,
+      maxRetries: 1,
+      fetch: (async () => {
+        calls++;
+        if (calls === 1) throw new TypeError("fetch failed");
+        return imported();
+      }) as typeof fetch,
+    });
+    expect((await bs.inboxes.messages.import("i", MESSAGE, PARAMS)).error).toBeNull();
+    expect(calls).toBe(2);
+  });
+});
+
 describe("a stream that goes silent", () => {
   let server: Server | undefined;
   afterEach(async () => {
