@@ -23,8 +23,8 @@ export class DomainClaims extends Resource {
 
 export class DomainForge extends Resource {
   /** `POST /domains/{id}/forge` */
-  enable(id: string, options?: RequestOptions) {
-    return this.core.request("post", "/domains/{id}/forge", { path: { id }, options });
+  enable(id: string, payload?: RequestBody<"/domains/{id}/forge", "post">, options?: RequestOptions) {
+    return this.core.request("post", "/domains/{id}/forge", { path: { id }, body: payload, options });
   }
 }
 
@@ -67,8 +67,8 @@ export class Domains extends Resource {
   }
 
   /** `POST /domains/{id}/verify` */
-  verify(id: string, options?: RequestOptions) {
-    return this.core.request("post", "/domains/{id}/verify", { path: { id }, options });
+  verify(id: string, payload?: RequestBody<"/domains/{id}/verify", "post">, options?: RequestOptions) {
+    return this.core.request("post", "/domains/{id}/verify", { path: { id }, body: payload, options });
   }
 
   /** `GET /domains/{id}/connect` */

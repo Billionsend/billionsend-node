@@ -14425,7 +14425,11 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["VerifyDomainRequest"];
+      };
+    };
     responses: {
       /** @description Verification result: the domain with per-record status */
       200: {
@@ -14500,7 +14504,11 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["EnableForgeRequest"];
+      };
+    };
     responses: {
       /** @description Never returned: there is no Forge to enable, so the answer is 422 */
       200: {

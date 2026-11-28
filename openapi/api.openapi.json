@@ -26027,6 +26027,16 @@
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyDomainRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Verification result: the domain with per-record status",
@@ -26146,6 +26156,16 @@
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnableForgeRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Never returned: there is no Forge to enable, so the answer is 422",

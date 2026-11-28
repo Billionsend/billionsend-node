@@ -73,7 +73,7 @@ const CALLS: Record<string, Call> = {
   "GET /domains/{id}": (bs) => bs.domains.get(ID),
   "PATCH /domains/{id}": (bs) => bs.domains.update(ID, sampleBody("PATCH /domains/{id}")),
   "DELETE /domains/{id}": (bs) => bs.domains.delete(ID),
-  "POST /domains/{id}/verify": (bs) => bs.domains.verify(ID),
+  "POST /domains/{id}/verify": (bs) => bs.domains.verify(ID, sampleBody("POST /domains/{id}/verify")),
   "PUT /domains/{id}/unsubscribe-page/logo": (bs) =>
     bs.domains.unsubscribePage.logo.upload(ID, { file: LOGO_PNG }),
   "DELETE /domains/{id}/unsubscribe-page/logo": (bs) => bs.domains.unsubscribePage.logo.delete(ID),
@@ -303,7 +303,7 @@ const CALLS: Record<string, Call> = {
   "POST /broadcasts/{id}/test": (bs) => bs.broadcasts.test(ID),
   "POST /templates/{id}/versions/{version}/restore": (bs) => bs.templates.versions.restore(ID, 3),
   "GET /domains/{id}/connect": (bs) => bs.domains.connect(ID),
-  "POST /domains/{id}/forge": (bs) => bs.domains.forge.enable(ID),
+  "POST /domains/{id}/forge": (bs) => bs.domains.forge.enable(ID, sampleBody("POST /domains/{id}/forge")),
   "POST /webhooks/{id}/test": (bs) => bs.webhooks.test(ID),
   "POST /contacts/unreachable/delete": (bs) => bs.contacts.unreachable.remove(),
   "POST /events/inbox/{id}/replay": (bs) => bs.events.inbox.replay(ID),
