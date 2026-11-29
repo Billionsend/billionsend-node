@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-11-29)
 
 The OpenAPI snapshot follows the document the API now publishes (243 operations, up from 193). Nothing was removed.
 
@@ -12,6 +12,7 @@ The OpenAPI snapshot follows the document the API now publishes (243 operations,
 - Inboxes: `inboxes.forwardAddresses` (`list`, `create`, `sendConfirmation`, `delete`), `inboxes.filters.set`, `inboxes.webhook.set` and `inboxes.threads.assign`. `inboxes.messages.import(inbox, message, { received_at, thread_key?, read? })` writes one historic message into an inbox: the message is the request body as `message/rfc822` (a string, `Uint8Array`, `ArrayBuffer` or `Blob`; `RawMessage` is exported), and since the same bytes sent again answer `duplicate`, the call is repeated after a 5xx or a dropped connection.
 - `emails.receiving.list` takes `start_date` and `end_date`. `Inbox` and `UpdateInboxRequest` carry `signature` and `deactivate_at`; `GetAutomationRunResponse` carries `status_reason`; `UsageResponse` carries `receiving`.
 - Development: Biome's file size limit is raised to 4 MiB, because the generated types passed 1 MiB.
+- The snapshot also follows the API's tax and deep-verification billing: `POST /agent/billing/plan` can answer 422 `tax_location_unknown`, the estimate of a verification answers `payment_due`, and `POST /verifications` can answer 403 `verification_payment_due`.
 
 ## 0.4.0 (2026-11-28)
 

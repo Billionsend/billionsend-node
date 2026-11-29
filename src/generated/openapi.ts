@@ -3240,7 +3240,7 @@ export interface paths {
     put?: never;
     /**
      * Buy a plan
-     * @description BillionSend extension, for an unclaimed account. Buys the plan at the price `GET /agent/billing` lists; once it is applied the account takes the plan's limits and sends from its shared-domain inbox, with no checkout page and no person (a stablecoin payment needs no one at all). The plan is billed by invoice: each period's invoice is due 7 days after it opens, and `POST /agent/billing/invoice` pays it. Overage is off, so sending stops at the plan's included volume. The payment is a machine payment (https://mpp.dev): without a credential the answer is HTTP 402 with a `WWW-Authenticate: Payment` challenge; pay it (a card through Stripe's Link wallet, or a stablecoin) and repeat the request with the credential in the `Payment-Authorization` header (the `Authorization` header stays your API key). A card payment needs a person to approve it in the Link wallet; a stablecoin payment needs no one (Stripe opens it to US accounts, outside New York, and by request elsewhere).
+     * @description BillionSend extension, for an unclaimed account. Buys the plan at the price `GET /agent/billing` lists plus tax (Stripe Tax, worked out from the address the request came from; the challenge asks for the total); once it is applied the account takes the plan's limits and sends from its shared-domain inbox, with no checkout page and no person (a stablecoin payment needs no one at all). The plan is billed by invoice: each period's invoice is due 7 days after it opens, and `POST /agent/billing/invoice` pays it. Overage is off, so sending stops at the plan's included volume. The payment is a machine payment (https://mpp.dev): without a credential the answer is HTTP 402 with a `WWW-Authenticate: Payment` challenge; pay it (a card through Stripe's Link wallet, or a stablecoin) and repeat the request with the credential in the `Payment-Authorization` header (the `Authorization` header stays your API key). A card payment needs a person to approve it in the Link wallet; a stablecoin payment needs no one (Stripe opens it to US accounts, outside New York, and by request elsewhere).
      */
     post: operations["agent.billing.subscribe"];
     delete?: never;
@@ -6475,6 +6475,8 @@ export interface components {
       grant_remaining: number;
       /** @description What verifying the unverified would cost past the credit, in cents */
       estimated_cents: number;
+      /** @description True while the verification invoice is unpaid: only what the free credit covers can be verified (a start past it answers `verification_payment_due`) until it is paid. Sending and the plan are not affected */
+      payment_due: boolean;
     };
     EstimateVerificationRequest: {
       target: components["schemas"]["VerificationTarget"];
@@ -8237,7 +8239,7 @@ export interface components {
         /** @description When the plan ends if it was set to cancel */
         cancel_at: string | null;
       };
-      /** @description The plans that can be bought, at the price the 402 challenge asks */
+      /** @description The plans that can be bought, at their list price before tax; the 402 challenge asks for the price with tax included */
       plans: {
         rung: string;
         /** @enum {string} */
@@ -8246,13 +8248,13 @@ export interface components {
         monthly_price_cents: number;
         yearly_price_cents: number;
       }[];
-      /** @description The invoice to pay with `POST /agent/billing/invoice`, or null */
+      /** @description The oldest open invoice, of the plan or of deep verification, to pay with `POST /agent/billing/invoice`, or null */
       payment_due: {
         invoice_id: string;
         amount_cents: number;
         currency: string;
         due_date: string | null;
-        /** @description When the plan is canceled if the invoice is still unpaid */
+        /** @description When the plan is canceled if the invoice is still unpaid; null for a verification invoice, which cancels nothing */
         cancel_after: string | null;
       } | null;
       /** @description The latest payments, newest first */
@@ -19103,7 +19105,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description The team is on the Free plan (plan_limit_reached); refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      /** @description The team is on the Free plan (plan_limit_reached), or its verification invoice is unpaid and the start is for more addresses than the free credit covers (verification_payment_due); refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
       403: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -26083,6 +26085,16 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
+      /** @description The address the request came from could not be placed for tax (`tax_location_unknown`), so no price can be quoted; nothing is charged */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
       /** @description Too many payment challenges for this account this hour, or the rate limit (rate_limit_exceeded, with Retry-After) */
       429: {
         headers: {
@@ -26168,6 +26180,16 @@ export interface operations {
       };
       /** @description The account was claimed (`already_claimed`), already has a plan (`plan_already_active`) or has no invoice to pay (`no_invoice_due`) */
       409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The address the request came from could not be placed for tax (`tax_location_unknown`), so no price can be quoted; nothing is charged */
+      422: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
           [name: string]: unknown;
