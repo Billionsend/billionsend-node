@@ -16,6 +16,7 @@ import { Audiences, ContactProperties, Contacts, Segments, Topics } from "./reso
 import { Emails } from "./resources/emails.js";
 import { Inboxes } from "./resources/inboxes.js";
 import { Suppressions, Unsubscribes, Verifications } from "./resources/lists.js";
+import { Pods } from "./resources/pods.js";
 import { Billing, Exports, Notifications, Team } from "./resources/team.js";
 
 /**
@@ -57,6 +58,7 @@ export class BillionSend {
   readonly team: Team;
   readonly notifications: Notifications;
   readonly exports: Exports;
+  readonly pods: Pods;
 
   readonly #core: Core;
 
@@ -97,6 +99,7 @@ export class BillionSend {
     this.team = new Team(core);
     this.notifications = new Notifications(core);
     this.exports = new Exports(core);
+    this.pods = new Pods(core);
   }
 
   /** The API base URL this client calls. */

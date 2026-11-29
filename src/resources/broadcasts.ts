@@ -172,8 +172,21 @@ export class TemplateVersions extends Resource {
   }
 }
 
+export class TemplateAi extends Resource {
+  /** `POST /templates/ai/draft`: drafts, or rewrites the selected blocks of, a template from a prompt or a page. */
+  draft(payload: RequestBody<"/templates/ai/draft", "post">, options?: RequestOptions) {
+    return this.core.request("post", "/templates/ai/draft", { body: payload, options });
+  }
+
+  /** `POST /templates/ai/review`: checks a template before it is sent. */
+  review(payload: RequestBody<"/templates/ai/review", "post">, options?: RequestOptions) {
+    return this.core.request("post", "/templates/ai/review", { body: payload, options });
+  }
+}
+
 export class Templates extends Resource {
   readonly versions: TemplateVersions = new TemplateVersions(this.core);
+  readonly ai: TemplateAi = new TemplateAi(this.core);
 
   /** `POST /templates` */
   create(payload: RequestBody<"/templates", "post">, options?: RequestOptions) {

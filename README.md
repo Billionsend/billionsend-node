@@ -244,6 +244,74 @@ if (signup.data) {
 }
 ```
 
+## Agent wallet
+
+An agent pays for what it uses from its own crypto wallet, with no sign-up form: `agent.wallet.topup` needs no API key. The first answer is `402` with an [x402](https://x402.org) challenge in the `PAYMENT-REQUIRED` response header; sign it with your x402 client and repeat the request with the signed payment in the `PAYMENT-SIGNATURE` header. The first top-up of a wallet opens its account and returns its key once.
+
+```ts
+const bs = new BillionSend();
+
+const first = await bs.agent.wallet.topup({ amount: 5 }); // whole US dollars: 5, 10, 20 or 50
+// first.error is the 402; the challenge is in first.headers?.["payment-required"]
+const paid = await bs.agent.wallet.topup(
+  { amount: 5 },
+  { headers: { "PAYMENT-SIGNATURE": signed } }, // what your x402 client made of the challenge
+);
+
+if (paid.data?.api_key) {
+  const agent = new BillionSend(paid.data.api_key); // returned once, by the wallet's first top-up
+  const wallet = await agent.agent.wallet.get(); // the balance, what it pays for, the Free allowance used first
+}
+```
+
+## Pods
+
+A platform that gives its own customers email creates one pod per customer: its inboxes, domains, webhooks and keys are isolated from every other pod's. `client_id` is your id for the tenant, and a repeat create with it answers the live pod.
+
+```ts
+const pod = await bs.pods.create({ name: "Acme Inc.", client_id: "customer_12345" });
+if (pod.error) throw pod.error;
+
+const key = await bs.apiKeys.create({ name: "acme", pod_id: pod.data.id }); // a key that reaches only this pod
+const inbox = await bs.inboxes.create({ username: "support", pod_id: pod.data.id });
+const usage = await bs.pods.usage.get("customer_12345"); // a pod is read by its id or its client_id
+```
+
+## Calendar
+
+Every inbox has a calendar. Invitations that arrive by mail land in it, and events you create can invite attendees. Writes take `ifMatch`, the etag you read, and answer `412` when the resource changed since.
+
+```ts
+const event = await bs.inboxes.calendar.createEvent("support@acme.dev", {
+  title: "Onboarding call",
+  start: "2026-12-10T15:00:00",
+  end: "2026-12-10T15:30:00",
+  timezone: "Europe/Paris",
+  attendees: [{ email: "ana@example.com" }],
+});
+
+const agenda = await bs.inboxes.calendar.getAgenda("support@acme.dev", {
+  after: "2026-12-10T00:00:00Z",
+  before: "2026-12-17T00:00:00Z",
+});
+await bs.inboxes.calendar.respondToEvent("support@acme.dev", eventId, { status: "accepted" });
+```
+
+## AI editor and semantic search
+
+`templates.ai.draft` drafts a template from a prompt or a page (or rewrites the selected blocks) and `templates.ai.review` checks one before it is sent. Thread search takes `mode`: `text` (the default), `semantic` or `hybrid`, the last two on an inbox with `semantic_search` switched on.
+
+```ts
+const draft = await bs.templates.ai.draft({ prompt: "A welcome email for new customers of a bike shop" });
+const review = await bs.templates.ai.review({ subject: "Welcome", html: "<p>Hi {{{FIRST_NAME}}}</p>" });
+
+const found = await bs.inboxes.threads.search("support@acme.dev", { query: "refund for a late parcel", mode: "hybrid" });
+```
+
+## Testing
+
+`delivered@test.billionsend.com`, `bounced@test.billionsend.com`, `complained@test.billionsend.com` and `delayed@test.billionsend.com` answer the way a real mailbox would without sending anything, so your code and webhooks can be tested with no risk to your reputation (add `+label` to tell tests apart).
+
 ## Configuration
 
 ```ts
@@ -258,6 +326,8 @@ const bs = new BillionSend({
 ```
 
 Every method takes a last `options` argument with `signal`, `headers`, `timeoutMs` and `maxRetries` for that call (and `idempotencyKey` on the sending operations).
+
+**Conditional writes.** The calendar's writes (`inboxes.calendar.update`, `updateEvent`, `deleteEvent`, `respondToEvent`) take `ifMatch` (the `If-Match` header).
 
 **Batches.** `emails.batch` and `contacts.batch.create` take `batchValidation: "strict" | "permissive"` (the `x-batch-validation` header).
 
@@ -275,7 +345,7 @@ Every method takes a last `options` argument with `signal`, `headers`, `timeoutM
 | `contactProperties`, `segments`, `topics` | create, list, get, update, delete (segment contacts under `segments.contacts`) |
 | `broadcasts` | create, list, get, update, delete, send, duplicate, cancel, pause, resume, unschedule, test, recipients, clickedLinks |
 | `broadcastGroups` | create, list, get, update, remove, send, cancel (one message from several sending domains) |
-| `templates` | create, list, get, update, delete, publish, duplicate, `versions` (restore) |
+| `templates` | create, list, get, update, delete, publish, duplicate, `versions` (restore), `ai` (draft, review) |
 | `webhooks` | create, list, get, update, delete, rotateSigningSecret, test, `events` (list, get, replay, `attempts.list`) |
 | `suppressions` | create, list, get, delete, `batch` add / remove; an entry is one address or a whole domain (`kind`, `domain`, `removable`; `email` is `null` on a domain entry) |
 | `unsubscribes` | create, list |
@@ -285,18 +355,19 @@ Every method takes a last `options` argument with `signal`, `headers`, `timeoutM
 | `automations` | create, list, get, update, remove, validate, duplicate, simulate, stop, metrics, `runs` (list, get, cancel, retry, retryFailed) |
 | `logs` | list, get |
 | `oauthGrants` | list, revoke |
-| `inboxes` | create, list, get, update, delete, send, `agent` (get, update), `safety`, `labels`, `threads` (list, get, update, delete, search, assign, `labels`, `emails`: list, get, reply, forward), `quarantine` (list, release), `codes` (latest), `drafts` (create, list, get, update, delete, send, reject), `forwardAddresses` (list, create, sendConfirmation, delete), `filters` (set), `webhook` (set), `messages` (import), `events` (stream, streamInbox) |
-| `agent` | signup, status, claimEmail, `billing` (get, subscribe, payInvoice, cancel) |
+| `inboxes` | create, list, get, update, delete, send, `agent` (get, update), `safety`, `labels`, `threads` (list, get, update, delete, search, assign, `labels`, `emails`: list, get, reply, forward), `quarantine` (list, release), `codes` (latest), `drafts` (create, list, get, update, delete, send, reject), `forwardAddresses` (list, create, sendConfirmation, delete), `filters` (set), `webhook` (set), `messages` (import), `events` (stream, streamInbox), `identity` (get, update, authorize), `calendar` (get, update, listEvents, createEvent, getAgenda, getEvent, updateEvent, deleteEvent, listEventInstances, respondToEvent) |
+| `agent` | signup, status, claimEmail, `billing` (get, subscribe, payInvoice, cancel), `wallet` (get, topup) |
 | `billing` | get, `plans` (list), `plan` (change), `overage` (set), `addons` (set), `subscription` (cancel, resume), `portal` (create), `invoices` (list, listAll) |
 | `team` | get, update, `members` (list, update, remove), `invitations` (list, create, revoke, sendAgain) |
 | `notifications` | get, `preferences` (set), `addresses` (add, sendAgain, remove) |
 | `exports` | create, get |
+| `pods` | create, list (and `listAll`), get, update, delete, `usage` (get) |
 
 Method names are camelCase; request and response fields keep the API's snake_case names. All request and response types are exported, named after the API's schemas (`SendEmailRequest`, `Inbox`, …).
 
 ## API coverage
 
-Every operation of the API's OpenAPI document has its method: the 243 `operationId`s are the methods' dotted paths (`emails.send`, `inboxes.threads.emails.reply`). The types are generated from `openapi/api.openapi.json`, the snapshot of the published document kept in the repository, so they follow that snapshot and not the API's later schema changes.
+Every operation of the API's OpenAPI document has its method: the 266 `operationId`s are the methods' dotted paths (`emails.send`, `inboxes.threads.emails.reply`). The types are generated from `openapi/api.openapi.json`, the snapshot of the published document kept in the repository, so they follow that snapshot and not the API's later schema changes.
 
 ## Development
 

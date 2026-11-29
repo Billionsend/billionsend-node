@@ -298,8 +298,26 @@ export class AgentBilling extends Resource {
   }
 }
 
+export class AgentWallet extends Resource {
+  /** `GET /agent/wallet`: the prepaid balance of the account's wallet. */
+  get(options?: RequestOptions) {
+    return this.core.request("get", "/agent/wallet", { options });
+  }
+
+  /**
+   * `POST /agent/wallet/topup`: needs no API key, since the wallet that pays is the account. Without a payment
+   * the answer is a `402` whose `PAYMENT-REQUIRED` response header (`result.headers["payment-required"]`) is
+   * the x402 challenge; sign it and repeat the request with `options.headers["PAYMENT-SIGNATURE"]`. Answers
+   * `200`, or `202` while Stripe is still verifying the transaction.
+   */
+  topup(payload: RequestBody<"/agent/wallet/topup", "post">, options?: RequestOptions) {
+    return this.core.request("post", "/agent/wallet/topup", { body: payload, options, auth: false });
+  }
+}
+
 export class Agent extends Resource {
   readonly billing: AgentBilling = new AgentBilling(this.core);
+  readonly wallet: AgentWallet = new AgentWallet(this.core);
 
   /** `POST /agent/signup`: needs no API key; the answer carries the new account's key. */
   signup(payload: RequestBody<"/agent/signup", "post">, options?: RequestOptions) {

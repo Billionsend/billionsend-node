@@ -28,6 +28,7 @@ const send = {
 };
 
 const RFC822 = "From: ana@example.com\r\nTo: support@example.com\r\nSubject: Old\r\n\r\nHello\r\n";
+const ETAG = '"v3"';
 const IMPORT_PARAMS = { received_at: "2024-05-01T10:00:00Z", thread_key: "thread-9", read: "true" } as const;
 
 const CALLS: Record<string, Call> = {
@@ -361,6 +362,51 @@ const CALLS: Record<string, Call> = {
   "PUT /inboxes/{inbox_id}/threads/{thread_id}/assignee": (bs) =>
     bs.inboxes.threads.assign(ID, ID2, sampleBody("PUT /inboxes/{inbox_id}/threads/{thread_id}/assignee")),
   "POST /inboxes/{inbox_id}/messages/import": (bs) => bs.inboxes.messages.import(ID, RFC822, IMPORT_PARAMS),
+
+  // Pods, wallet, AI editor, identity, calendar
+  "POST /pods": (bs) => bs.pods.create(sampleBody("POST /pods")),
+  "GET /pods": (bs) => bs.pods.list({ limit: 5, client_id: "customer-7" }),
+  "GET /pods/{pod_id}": (bs) => bs.pods.get(ID),
+  "PATCH /pods/{pod_id}": (bs) => bs.pods.update(ID, sampleBody("PATCH /pods/{pod_id}")),
+  "DELETE /pods/{pod_id}": (bs) => bs.pods.delete(ID),
+  "GET /pods/{pod_id}/usage": (bs) => bs.pods.usage.get(ID),
+  "GET /agent/wallet": (bs) => bs.agent.wallet.get(),
+  "POST /agent/wallet/topup": (bs) => bs.agent.wallet.topup(sampleBody("POST /agent/wallet/topup")),
+  "POST /templates/ai/draft": (bs) => bs.templates.ai.draft(sampleBody("POST /templates/ai/draft")),
+  "POST /templates/ai/review": (bs) => bs.templates.ai.review(sampleBody("POST /templates/ai/review")),
+  "GET /inboxes/{inbox_id}/identity": (bs) => bs.inboxes.identity.get(ID),
+  "PATCH /inboxes/{inbox_id}/identity": (bs) =>
+    bs.inboxes.identity.update(ID, sampleBody("PATCH /inboxes/{inbox_id}/identity")),
+  "POST /inboxes/{inbox_id}/identity/authorize": (bs) =>
+    bs.inboxes.identity.authorize(ID, sampleBody("POST /inboxes/{inbox_id}/identity/authorize")),
+  "GET /inboxes/{inbox_id}/calendar": (bs) => bs.inboxes.calendar.get(ID),
+  "PATCH /inboxes/{inbox_id}/calendar": (bs) =>
+    bs.inboxes.calendar.update(ID, sampleBody("PATCH /inboxes/{inbox_id}/calendar"), { ifMatch: ETAG }),
+  "GET /inboxes/{inbox_id}/calendar/events": (bs) =>
+    bs.inboxes.calendar.listEvents(ID, { limit: 5, page_token: "next" }),
+  "POST /inboxes/{inbox_id}/calendar/events": (bs) =>
+    bs.inboxes.calendar.createEvent(ID, sampleBody("POST /inboxes/{inbox_id}/calendar/events")),
+  "GET /inboxes/{inbox_id}/calendar/agenda": (bs) =>
+    bs.inboxes.calendar.getAgenda(ID, { after: "2026-12-01T00:00:00Z", before: "2026-12-08T00:00:00Z" }),
+  "GET /inboxes/{inbox_id}/calendar/events/{event_id}": (bs) => bs.inboxes.calendar.getEvent(ID, ID2),
+  "PATCH /inboxes/{inbox_id}/calendar/events/{event_id}": (bs) =>
+    bs.inboxes.calendar.updateEvent(
+      ID,
+      ID2,
+      sampleBody("PATCH /inboxes/{inbox_id}/calendar/events/{event_id}"),
+      { ifMatch: ETAG },
+    ),
+  "DELETE /inboxes/{inbox_id}/calendar/events/{event_id}": (bs) =>
+    bs.inboxes.calendar.deleteEvent(ID, ID2, { send_invites: "true" }, { ifMatch: ETAG }),
+  "GET /inboxes/{inbox_id}/calendar/events/{event_id}/instances": (bs) =>
+    bs.inboxes.calendar.listEventInstances(ID, ID2, { limit: 10 }),
+  "POST /inboxes/{inbox_id}/calendar/events/{event_id}/respond": (bs) =>
+    bs.inboxes.calendar.respondToEvent(
+      ID,
+      ID2,
+      sampleBody("POST /inboxes/{inbox_id}/calendar/events/{event_id}/respond"),
+      { ifMatch: ETAG },
+    ),
 };
 
 /** What a call must send besides its (schema-built) body: the query, headers and a body that is not the sample. */
@@ -388,6 +434,19 @@ const EXPECT: Record<string, Expectation> = {
   },
   "GET /billing/invoices": { query: { limit: "5" } },
   "POST /inboxes/{inbox_id}/messages/import": { query: IMPORT_PARAMS },
+  "GET /pods": { query: { limit: "5", client_id: "customer-7" } },
+  "PATCH /inboxes/{inbox_id}/calendar": { headers: { "if-match": ETAG } },
+  "GET /inboxes/{inbox_id}/calendar/events": { query: { limit: "5", page_token: "next" } },
+  "GET /inboxes/{inbox_id}/calendar/agenda": {
+    query: { after: "2026-12-01T00:00:00Z", before: "2026-12-08T00:00:00Z" },
+  },
+  "PATCH /inboxes/{inbox_id}/calendar/events/{event_id}": { headers: { "if-match": ETAG } },
+  "DELETE /inboxes/{inbox_id}/calendar/events/{event_id}": {
+    query: { send_invites: "true" },
+    headers: { "if-match": ETAG },
+  },
+  "GET /inboxes/{inbox_id}/calendar/events/{event_id}/instances": { query: { limit: "10" } },
+  "POST /inboxes/{inbox_id}/calendar/events/{event_id}/respond": { headers: { "if-match": ETAG } },
   "GET /emails/receiving/{id}": { query: { html_format: "cid" } },
   "POST /emails/receiving/{id}/reply": { idempotencyKey: "r-1" },
   "GET /logs": { query: { limit: "10" } },
@@ -476,7 +535,13 @@ describe("operation coverage", () => {
   it("gives every cursor-paginated list an iterator beside its method", () => {
     const bs = client() as unknown as Record<string, unknown>;
     const cursorLists = [...OPERATION_KEYS].filter((key) =>
-      (operation(key).parameters ?? []).some((p) => p.in === "query" && p.name === "after"),
+      (operation(key).parameters ?? []).some(
+        (p) =>
+          p.in === "query" &&
+          p.name === "after" &&
+          // The calendar's `after` and `before` are the ends of a time window, not a cursor.
+          (p.schema as { format?: string } | undefined)?.format !== "date-time",
+      ),
     );
     expect(cursorLists.length).toBeGreaterThan(0);
     const missing = cursorLists.filter((key) => {

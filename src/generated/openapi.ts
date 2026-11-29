@@ -1283,6 +1283,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/templates/ai/draft": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Draft an email with AI
+     * @description Writes a complete email from a prompt, a page address or both, in the page's voice. It creates nothing: take the html and create a template with POST /templates. Counts one call against the team's daily AI editor budget (free 5, starter 50, pro 200, scale 500) when it reaches the model.
+     */
+    post: operations["templates.ai.draft"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/templates/ai/review": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Review an email with AI
+     * @description Reads an email before it is sent and lists what to fix: placeholder text, empty or example links, a shouting subject, missing alt text (rule checks, always run) and typos, grammar, a subject that does not fit the body, spam-like wording, link text that does not match its address (the model). `ai` says whether the model read it; when it could not (unavailable, or the day's budget is spent) the rule findings still come back. A call that reaches the model counts against the daily AI editor budget.
+     */
+    post: operations["templates.ai.review"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/templates": {
     parameters: {
       query?: never;
@@ -1859,6 +1899,78 @@ export interface paths {
      * @description BillionSend extension. Removes the team's logo; pages of domains without a logo of their own then show none. Removing a logo that is not there succeeds. Needs a key made by an owner or admin.
      */
     delete: operations["brand.logo.delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/pods": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List pods
+     * @description The team's pods, newest first, each with its inbox and domain counts.
+     */
+    get: operations["pods.list"];
+    put?: never;
+    /**
+     * Create a pod
+     * @description A pod is one tenant of your platform: the inboxes, domains, API keys and webhook endpoints created in it belong to it, and a key created in it (POST /api-keys with pod_id) reaches only them. The plan, quotas and plan limits stay the team's. Pods are part of every paid plan with no cap on their number; the Free plan has none (403 plan_limit_reached). With the client_id of a live pod, that pod is returned (200) and nothing changes, so a retried create never makes a second one.
+     */
+    post: operations["pods.create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/pods/{pod_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retrieve a pod
+     * @description By id or by client_id. A key created in a pod reads only its own pod.
+     */
+    get: operations["pods.get"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete a pod
+     * @description Deletes the pod and everything in it: at once its keys stop working, its inboxes stop taking and sending mail and its webhook endpoints stop; its inboxes with their mail, its domains, its endpoints and the mail it sent are then deleted in the background. What it already sent stays counted in the team's usage. Refused (409) while a broadcast is scheduled or sending from one of its domains, or a topic or segment is bound to one.
+     */
+    delete: operations["pods.delete"];
+    options?: never;
+    head?: never;
+    /**
+     * Update a pod
+     * @description Its name, its own limits (null removes one), or its status. A limit lower than what the pod already holds refuses only new objects and new mail.
+     */
+    patch: operations["pods.update"];
+    trace?: never;
+  };
+  "/pods/{pod_id}/usage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Retrieve a pod's usage
+     * @description What the pod holds and sent against its own limits: inboxes and domains, emails accepted today and this quota period, the last 35 UTC days (accepted, sent, delivered, bounced, complained, received) and its own deliverability standing, judged with the team's lines. The team's usage (GET /usage) counts the pod's mail too.
+     */
+    get: operations["pods.usage.get"];
+    put?: never;
+    post?: never;
+    delete?: never;
     options?: never;
     head?: never;
     patch?: never;
@@ -2503,7 +2615,7 @@ export interface paths {
     head?: never;
     /**
      * Update an inbox
-     * @description Its name or from_name; BillionSend extensions: expires_in, a new lifetime counted from now, signature, added to everything the inbox sends, and deactivate_at, which stops the inbox taking and sending mail without deleting it. On a shared-domain inbox a new from_name is reviewed first (503 while that review is unavailable). Returns the full inbox.
+     * @description Its name or from_name; BillionSend extensions: expires_in, a new lifetime counted from now, signature, added to everything the inbox sends, deactivate_at, which stops the inbox taking and sending mail without deleting it, and semantic_search, which makes its mail searchable by meaning. On a shared-domain inbox a new from_name is reviewed first (503 while that review is unavailable). Returns the full inbox.
      */
     patch: operations["inboxes.update"];
     trace?: never;
@@ -2530,6 +2642,50 @@ export interface paths {
      * @description Saves the instructions, tone and allowed actions of this inbox's agent. Send at least one field; a field left out keeps its value, `null` clears instructions or tone, and `actions` replaces the list. With actions switched on, the inbox's built-in agent reads each message delivered into it (not spam, not held, not marked suspicious) and, under these instructions and tone, does only those actions: draft a reply or a forward, put existing labels on the thread, give it to a team member, or file it under spam, archive or trash. It never sends: a draft waits for a person or your own agent, which can also read these settings (an inbox-scoped key can read its inbox's). A forward draft goes only to team members, owner addresses or addresses written in the instructions. Turns are capped per inbox and per team each UTC day by plan; past a cap the message stays as it arrived. Every action is in the inbox activity as the agent, and a webhook it causes carries `source: agent`. Needs a developer role; an inbox-scoped key cannot change them.
      */
     patch: operations["inboxes.agent.update"];
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/identity": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get identity settings
+     * @description Whether this inbox may sign in to apps, and which. An inbox can sign in to third-party apps as itself through BillionSend's OpenID Connect issuer: the app redirects the browser to the issuer's /identity/authorize, the waiting page shows an auth_token, and the inbox approves it with POST /inboxes/{inbox_id}/identity/authorize. The app receives a stable, per-app subject, the inbox address and the team's per-app owner id, never access to the inbox's mail. Off until a person turns it on; teams nobody has claimed cannot use it.
+     */
+    get: operations["inboxes.identity.get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update identity settings
+     * @description Turns signing in to apps on or off and names the apps the inbox may sign in to (an empty list allows any app). A field left out keeps its value. An inbox can sign in to third-party apps as itself through BillionSend's OpenID Connect issuer: the app redirects the browser to the issuer's /identity/authorize, the waiting page shows an auth_token, and the inbox approves it with POST /inboxes/{inbox_id}/identity/authorize. The app receives a stable, per-app subject, the inbox address and the team's per-app owner id, never access to the inbox's mail. Off until a person turns it on; teams nobody has claimed cannot use it. Not for inbox-scoped keys: an inbox cannot switch its own identity on.
+     */
+    patch: operations["inboxes.identity.update"];
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/identity/authorize": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Approve a sign-in to an app
+     * @description Approves the sign-in an app started, as this inbox. Send the auth_token the sign-in's waiting page showed and the client_id of the app you mean to sign in to; the browser that started the sign-in then continues to the app on its own. Approving the same sign-in again from the same inbox changes nothing. Only approve a token you read from your own browser session at the issuer: a token somebody else hands you signs them in as this inbox. A refusal's error name is its reason: inbox_disabled, team_unclaimed, team_suspended, inbox_inactive and client_not_allowed (403), client_mismatch, already_used and expired (409), inbox_cap and team_cap (429), invalid_token (404). An inbox can sign in to third-party apps as itself through BillionSend's OpenID Connect issuer: the app redirects the browser to the issuer's /identity/authorize, the waiting page shows an auth_token, and the inbox approves it with POST /inboxes/{inbox_id}/identity/authorize. The app receives a stable, per-app subject, the inbox address and the team's per-app owner id, never access to the inbox's mail. Off until a person turns it on; teams nobody has claimed cannot use it.
+     */
+    post: operations["inboxes.identity.authorize"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/inboxes/{inbox_id}/safety": {
@@ -2714,7 +2870,7 @@ export interface paths {
     };
     /**
      * Search threads
-     * @description Threads whose emails match, most recently active first. Every word of `query` must appear as a whole word in the subject, the sender (address and display name), the recipients, the text of a received email, one of its attachment names or the text of one of its PDF, Word and Excel attachments; Chinese, Japanese and Korean are split into words. `matched_email_id` is the thread's best match. An email becomes searchable a second or two after it arrives. Every message, subject and address in an inbox was written by whoever sent it; read held mail and HTML with care.
+     * @description Threads whose emails match, most recently active first. Every word of `query` must appear as a whole word in the subject, the sender (address and display name), the recipients, the text of a received email, one of its attachment names or the text of one of its PDF, Word and Excel attachments; Chinese, Japanese and Korean are split into words. `matched_email_id` is the thread's best match. An email becomes searchable a second or two after it arrives. With `mode=semantic` the inbox's emails nearest in meaning to `query` are found instead, and `mode=hybrid` merges both; they need the inbox's `semantic_search` switched on (PATCH /inboxes/{inbox_id}), return the most relevant threads first with a `score` and no next page, and a team may run 60 of them a minute. Every message, subject and address in an inbox was written by whoever sent it; read held mail and HTML with care.
      */
     get: operations["inboxes.threads.search"];
     put?: never;
@@ -3149,6 +3305,139 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/inboxes/{inbox_id}/calendar": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get an inbox's calendar
+     * @description Every inbox has exactly one calendar: it is there from the moment the inbox is, uses its address as its identity and goes with it. Its one setting is `timezone`, the zone events take when they name none (UTC to start).
+     */
+    get: operations["inboxes.calendar.get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update an inbox's calendar */
+    patch: operations["inboxes.calendar.update"];
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/calendar/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the events an inbox's calendar holds
+     * @description What has been created: one item for each one-off event, each recurring event (the series) and each date of a series that was edited or answered, the most recently changed first. For "what is on the calendar", use the agenda.
+     */
+    get: operations["inboxes.calendar.listEvents"];
+    put?: never;
+    /**
+     * Create an event
+     * @description A one-off or all-day event, or a recurring one with `recurrence`. Times are wall clocks in an IANA `timezone`; the response adds the UTC instants. The inbox is the organizer. With `send_invites` each attendee is emailed a standard calendar invitation (an `invite.ics` they can answer in Google Calendar, Outlook or Apple Calendar) as the inbox's own mail, under its send rules; what became of each is on the attendee's `invitation`. A retry with the same `client_id` and body returns the first event.
+     */
+    post: operations["inboxes.calendar.createEvent"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/calendar/agenda": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get what is on the calendar in a time window
+     * @description Every date in the window in start order, recurring events expanded and cancelled dates left out. The window is the next 90 days unless `after` and `before` say otherwise, at most 366 days wide.
+     */
+    get: operations["inboxes.calendar.getAgenda"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/calendar/events/{event_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get an event
+     * @description By the event's UUID, or by `<series UUID>_<slot>` for one date of a recurring event (the id the agenda gives it).
+     */
+    get: operations["inboxes.calendar.getEvent"];
+    put?: never;
+    post?: never;
+    /**
+     * Delete an event, or cancel one date of a recurring event
+     * @description An event's UUID deletes it (a series, with its edited dates). A date's id cancels that date: it joins the series' `recurrence.exdates` and the series is returned. With `send_invites=true` the attendees get a cancellation.
+     */
+    delete: operations["inboxes.calendar.deleteEvent"];
+    options?: never;
+    head?: never;
+    /**
+     * Update an event
+     * @description Only the fields sent change. Naming a date of a recurring event changes that date alone (it gets a row of its own, `is_exception`); naming the series changes it for every date, and a changed schedule starts the series over (its cancelled and edited dates are dropped). An event that has started keeps its start; one that has ended keeps its times. With `send_invites` the attendees get the update, and a person the update removed gets a cancellation. A change to an invitation the inbox received edits the inbox's own copy only: nothing is sent to the organizer, and the organizer's next update replaces what it carries.
+     */
+    patch: operations["inboxes.calendar.updateEvent"];
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/calendar/events/{event_id}/instances": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * List the dates of a recurring event
+     * @description The dates of one series in a window (the next 90 days by default, at most 366 days wide), computed from its rule, with edited dates as they were edited and cancelled dates left out.
+     */
+    get: operations["inboxes.calendar.listEventInstances"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/inboxes/{inbox_id}/calendar/events/{event_id}/respond": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Accept, decline or tentatively accept an invitation
+     * @description Answers an invitation the inbox received: its own entry among the attendees takes the answer and, unless `send_reply` is false, the organizer is emailed the reply as the inbox's own mail. Name a date's id to answer for one date of a recurring invitation. An event the inbox organizes, or one with no invitation behind it, is a 409.
+     */
+    post: operations["inboxes.calendar.respondToEvent"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/agent/signup": {
     parameters: {
       query?: never;
@@ -3240,7 +3529,7 @@ export interface paths {
     put?: never;
     /**
      * Buy a plan
-     * @description BillionSend extension, for an unclaimed account. Buys the plan at the price `GET /agent/billing` lists plus tax (Stripe Tax, worked out from the address the request came from; the challenge asks for the total); once it is applied the account takes the plan's limits and sends from its shared-domain inbox, with no checkout page and no person (a stablecoin payment needs no one at all). The plan is billed by invoice: each period's invoice is due 7 days after it opens, and `POST /agent/billing/invoice` pays it. Overage is off, so sending stops at the plan's included volume. The payment is a machine payment (https://mpp.dev): without a credential the answer is HTTP 402 with a `WWW-Authenticate: Payment` challenge; pay it (a card through Stripe's Link wallet, or a stablecoin) and repeat the request with the credential in the `Payment-Authorization` header (the `Authorization` header stays your API key). A card payment needs a person to approve it in the Link wallet; a stablecoin payment needs no one (Stripe opens it to US accounts, outside New York, and by request elsewhere).
+     * @description BillionSend extension, for an unclaimed account. Buys the plan at the price `GET /agent/billing` lists plus tax (Stripe Tax, worked out from the address the request came from; the challenge asks for the total); once it is applied the account takes the plan's limits and sends from its shared-domain inbox, with no checkout page and no person (a stablecoin payment needs no one at all). The plan is billed by invoice: each period's invoice is due 7 days after it opens, and `POST /agent/billing/invoice` pays it. Overage is off, so sending stops at the plan's included volume. The payment is a machine payment: without a credential the answer is HTTP 402 with two challenges for the same amount, a `WWW-Authenticate: Payment` header (MPP, https://mpp.dev: a card through Stripe's Link wallet, or a stablecoin) and a `PAYMENT-REQUIRED` header (x402, https://x402.org: USDC on Base). Pay either and repeat the request with the credential: for MPP in the `Payment-Authorization` header, for x402 in the `PAYMENT-SIGNATURE` header (the `Authorization` header stays your API key); an x402 payment is answered with `PAYMENT-RESPONSE`, the settlement. A card payment needs a person to approve it in the Link wallet; a stablecoin payment needs no one (Stripe opens it to US accounts, outside New York, and by request elsewhere).
      */
     post: operations["agent.billing.subscribe"];
     delete?: never;
@@ -3260,7 +3549,7 @@ export interface paths {
     put?: never;
     /**
      * Pay the invoice that is due
-     * @description BillionSend extension, for an unclaimed account. Pays the oldest open invoice of the plan (`payment_due` in `GET /agent/billing`) for exactly what it still owes. An invoice left unpaid 3 days past its due date cancels the plan. The payment is a machine payment (https://mpp.dev): without a credential the answer is HTTP 402 with a `WWW-Authenticate: Payment` challenge; pay it (a card through Stripe's Link wallet, or a stablecoin) and repeat the request with the credential in the `Payment-Authorization` header (the `Authorization` header stays your API key). A card payment needs a person to approve it in the Link wallet; a stablecoin payment needs no one (Stripe opens it to US accounts, outside New York, and by request elsewhere).
+     * @description BillionSend extension, for an unclaimed account. Pays the oldest open invoice of the plan (`payment_due` in `GET /agent/billing`) for exactly what it still owes. An invoice left unpaid 3 days past its due date cancels the plan. The payment is a machine payment: without a credential the answer is HTTP 402 with two challenges for the same amount, a `WWW-Authenticate: Payment` header (MPP, https://mpp.dev: a card through Stripe's Link wallet, or a stablecoin) and a `PAYMENT-REQUIRED` header (x402, https://x402.org: USDC on Base). Pay either and repeat the request with the credential: for MPP in the `Payment-Authorization` header, for x402 in the `PAYMENT-SIGNATURE` header (the `Authorization` header stays your API key); an x402 payment is answered with `PAYMENT-RESPONSE`, the settlement. A card payment needs a person to approve it in the Link wallet; a stablecoin payment needs no one (Stripe opens it to US accounts, outside New York, and by request elsewhere).
      */
     post: operations["agent.billing.payInvoice"];
     delete?: never;
@@ -3283,6 +3572,46 @@ export interface paths {
      * @description BillionSend extension, for an unclaimed account. Ends the plan when the period already paid for ends; nothing is refunded and nothing stops before then. `cancel: false` takes it back.
      */
     post: operations["agent.billing.cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/agent/wallet": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get the wallet's balance and what it pays for
+     * @description BillionSend extension, for an account a wallet opened. The balance, what it pays for and at what price, the Free allowance used first, the top-ups Stripe is still verifying and the latest ledger rows.
+     */
+    get: operations["agent.wallet.get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/agent/wallet/topup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Put money on a wallet's balance
+     * @description BillionSend extension, no API key needed: the wallet that pays is the account. Without a payment the answer is HTTP 402 with an x402 challenge (`PAYMENT-REQUIRED`) for the amount plus tax (Stripe Tax, from the address the request came from; 422 `tax_location_unknown` when it cannot be placed, and nothing is charged); pay it (USDC on Base) and repeat the same request with the signed payment in the `PAYMENT-SIGNATURE` header. The wallet's first top-up opens its account, an unclaimed one with no contact and no claim link, and returns its key; a later top-up of the same wallet finds the same account. The balance is credited the amount before tax, once Stripe has verified the transaction; it pays for what the account uses past the Free allowance (see `prices`: sends, received messages, inboxes and verified addresses), does not expire and is not refunded; mail that bounced or was refused after it was sent is not given back.
+     */
+    post: operations["agent.wallet.topup"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4880,6 +5209,11 @@ export interface components {
       };
       /** @description BillionSend extension: whether mail to an address without an inbox is stored (true) or refused at RCPT (false) */
       receiving_catch_all: boolean;
+      /**
+       * Format: uuid
+       * @description BillionSend extension: the pod the domain belongs to; null for the team's own, which every pod's inboxes may use
+       */
+      pod_id: string | null;
       /** @description BillionSend extension: true on the team's subdomain of the shared inbox domain, a read-only row listed after the team's own domains (403 on changes) that POST /inboxes domain_id takes; false on the team's own domains */
       shared: boolean;
       /**
@@ -4963,6 +5297,11 @@ export interface components {
       };
       /** @description Not supported: sending it answers 422. */
       tls?: unknown;
+      /**
+       * Format: uuid
+       * @description BillionSend extension: add the domain to this pod; only that pod's inboxes may then be on it. A key created in a pod adds domains to its own pod only.
+       */
+      pod_id?: string;
     };
     ListDomainsResponse: {
       /** @enum {string} */
@@ -5024,6 +5363,11 @@ export interface components {
         };
         /** @description BillionSend extension: whether mail to an address without an inbox is stored (true) or refused at RCPT (false) */
         receiving_catch_all: boolean;
+        /**
+         * Format: uuid
+         * @description BillionSend extension: the pod the domain belongs to; null for the team's own, which every pod's inboxes may use
+         */
+        pod_id: string | null;
         /** @description BillionSend extension: true on the team's subdomain of the shared inbox domain, a read-only row listed after the team's own domains (403 on changes) that POST /inboxes domain_id takes; false on the team's own domains */
         shared: boolean;
         /**
@@ -5096,6 +5440,11 @@ export interface components {
       };
       /** @description BillionSend extension: whether mail to an address without an inbox is stored (true) or refused at RCPT (false) */
       receiving_catch_all: boolean;
+      /**
+       * Format: uuid
+       * @description BillionSend extension: the pod the domain belongs to; null for the team's own, which every pod's inboxes may use
+       */
+      pod_id: string | null;
       /** @description BillionSend extension: true on the team's subdomain of the shared inbox domain, a read-only row listed after the team's own domains (403 on changes) that POST /inboxes domain_id takes; false on the team's own domains */
       shared: boolean;
       /**
@@ -5361,6 +5710,11 @@ export interface components {
       click_tracking?: boolean;
       /** @description DNS label of the domain's own tracking host, e.g. "links" for links.<domain>. Optional: without one, tracked links use the shared tracking host. Setting it adds a Tracking CNAME to records[] (point it at the given value, DNS only); its certificate is issued automatically once it resolves, the Tracking record then reads verified, and links go through it from then on. A subdomain that does not activate within 72 hours reads failed; send the same tracking_subdomain again to retry. */
       tracking_subdomain?: string;
+      /**
+       * Format: uuid
+       * @description BillionSend extension: the pod the domain lands in once the claim completes. A key created in a pod claims into its own pod only.
+       */
+      pod_id?: string;
     };
     CreateApiKeyResponse: {
       /** Format: uuid */
@@ -5384,6 +5738,11 @@ export interface components {
        * @description BillionSend extension: restricts the key to one inbox of the team. It reads that inbox's threads, drafts and received mail and sends only from its address; every other route answers 403 restricted_api_key. Needs full_access, can't be combined with domain_id, and an inbox holds at most 5 active keys (outside the team's 25).
        */
       inbox_id?: string | null;
+      /**
+       * Format: uuid
+       * @description BillionSend extension: creates a pod key, which reaches only that pod's inboxes, domains, webhook endpoints, keys and mail; every other route answers 403 restricted_api_key and another pod's objects are not found. A key created by a pod key is always in the same pod. Can't be combined with domain_id; with inbox_id the inbox must be the pod's.
+       */
+      pod_id?: string | null;
     };
     ListApiKeysResponse: {
       /** @enum {string} */
@@ -5399,6 +5758,11 @@ export interface components {
          * @description BillionSend extension: the one inbox the key is restricted to, or null
          */
         inbox_id: string | null;
+        /**
+         * Format: uuid
+         * @description BillionSend extension: the pod the key belongs to, or null
+         */
+        pod_id: string | null;
       }[];
       has_more: boolean;
     };
@@ -5484,11 +5848,22 @@ export interface components {
         | "inbox.draft.sent"
         | "inbox.draft.deleted"
         | "inbox.draft.send_failed"
+        | "calendar.event.created"
+        | "calendar.event.updated"
+        | "calendar.event.deleted"
+        | "calendar.event.responded"
+        | "calendar.event.starting"
+        | "calendar.event.ending"
       )[];
       /** @description BillionSend extension: inbox events and email.received reach this endpoint only for these inboxes of the team (at most 100). null means every inbox. Omitted: every inbox. */
       inbox_ids?: string[] | null;
       /** @description Signing secret to use instead of minting one: whsec_ followed by base64 of 24-64 bytes (the Standard Webhooks format). An existing secret carried over keeps the receiver verifying unchanged; when omitted, a new one is generated. */
       signing_secret?: string;
+      /**
+       * Format: uuid
+       * @description BillionSend extension: create the endpoint in this pod; it then hears only the events of that pod's mail and objects, and inbox_ids may name only that pod's inboxes. A key created in a pod creates endpoints in its own pod only.
+       */
+      pod_id?: string;
     };
     ListWebhooksResponse: {
       /** @enum {string} */
@@ -5503,6 +5878,11 @@ export interface components {
         events: string[] | null;
         /** @description BillionSend extension: inbox events and email.received reach this endpoint only for these inboxes of the team (at most 100). null means every inbox. */
         inbox_ids: string[] | null;
+        /**
+         * Format: uuid
+         * @description BillionSend extension: the pod whose events alone the endpoint hears; null for the team's, which hears every pod's too
+         */
+        pod_id: string | null;
       }[];
       has_more: boolean;
     };
@@ -5516,6 +5896,11 @@ export interface components {
       events: string[] | null;
       /** @description BillionSend extension: inbox events and email.received reach this endpoint only for these inboxes of the team (at most 100). null means every inbox. */
       inbox_ids: string[] | null;
+      /**
+       * Format: uuid
+       * @description BillionSend extension: the pod whose events alone the endpoint hears; null for the team's, which hears every pod's too
+       */
+      pod_id: string | null;
       /** @enum {string} */
       object: "webhook";
       /** @description Not returned to a team member's MCP call; the dashboard shows members only its last 4 characters */
@@ -5662,6 +6047,12 @@ export interface components {
         | "inbox.draft.sent"
         | "inbox.draft.deleted"
         | "inbox.draft.send_failed"
+        | "calendar.event.created"
+        | "calendar.event.updated"
+        | "calendar.event.deleted"
+        | "calendar.event.responded"
+        | "calendar.event.starting"
+        | "calendar.event.ending"
       )[];
       /** @enum {string} */
       status?: "enabled" | "disabled";
@@ -5848,6 +6239,88 @@ export interface components {
        * @description One of your domains: the address stops receiving marketing mail from it. Omitted or null: from every domain of the team
        */
       domain_id?: string | null;
+    };
+    TemplateAiDraft: {
+      /** @enum {string} */
+      object: "template_draft";
+      subject: string;
+      preview_text: string;
+      /** @description A complete, self-contained email (600 px table, inline styles). Merge fields are {{{NAME}}} tokens. Create a template from it with POST /templates; it will be an html template, edited as code in the dashboard. */
+      html: string;
+      text: string;
+      brand: {
+        /** @description The button color used. */
+        color: string | null;
+        /**
+         * @description Where the color came from.
+         * @enum {string}
+         */
+        source: "team" | "page" | "none";
+      };
+      /** @description The page that was read, after redirects; null when no url was given. */
+      source_page: {
+        url: string;
+        title: string | null;
+      } | null;
+      usage: components["schemas"]["TemplateAiUsage"];
+    };
+    TemplateAiUsage: {
+      /** @description AI editor calls the team has made today (UTC). */
+      used: number;
+      /** @description The team's plan allows this many a day. */
+      limit: number;
+    };
+    TemplateAiDraftRequest: {
+      /** @description What the email is for, in your words. Optional when url is given. */
+      prompt?: string;
+      /** @description A page to take the brand, voice and content from: https only, read once as static HTML. A page that cannot be read refuses the call and costs nothing. */
+      url?: string;
+    };
+    TemplateAiReview: {
+      /** @enum {string} */
+      object: "email_review";
+      findings: {
+        /** @enum {string} */
+        code:
+          | "subject_empty"
+          | "subject_long"
+          | "subject_shouting"
+          | "preview_text_missing"
+          | "placeholder_text"
+          | "link_empty"
+          | "link_insecure"
+          | "example_domain"
+          | "image_alt_missing"
+          | "typo"
+          | "grammar"
+          | "subject_preview_mismatch"
+          | "subject_weak"
+          | "spammy_wording"
+          | "link_text_mismatch"
+          | "tone_inconsistent"
+          | "content_unclear";
+        /** @enum {string} */
+        level: "error" | "warning" | "info";
+        /** @enum {string} */
+        where: "subject" | "preview_text" | "body" | "link";
+        excerpt: string | null;
+        message: string;
+        suggestion: string | null;
+      }[];
+      /**
+       * @description ok: the model read the email too. unavailable or capped: only the rule checks ran (the model could not be reached, or the day's budget is spent).
+       * @enum {string}
+       */
+      ai: "ok" | "unavailable" | "capped";
+      usage: components["schemas"]["TemplateAiUsage"];
+    };
+    TemplateAiReviewRequest: {
+      /** @default  */
+      subject?: string;
+      /** @default  */
+      preview_text?: string;
+      /** @description The email's html, as it will be sent. */
+      html: string;
     };
     TemplateIdResponse: {
       /** @enum {string} */
@@ -6643,6 +7116,111 @@ export interface components {
       /** @description List the topics a recipient can switch on the page */
       show_topics?: boolean;
     };
+    Pod: {
+      /** @enum {string} */
+      object: "pod";
+      /** Format: uuid */
+      id: string;
+      name: string;
+      /** @description Your own id for the tenant */
+      client_id: string | null;
+      limits: components["schemas"]["PodLimits"];
+      /** @enum {string} */
+      status: "active" | "suspended";
+      /**
+       * @description Who suspended the pod: the team lifts its own suspension, the platform its own
+       * @enum {string|null}
+       */
+      suspended_by: "team" | "platform" | null;
+      inbox_count: number;
+      domain_count: number;
+      created_at: string;
+      updated_at: string;
+    };
+    PodLimits: {
+      /** @description Live inboxes the pod may hold; null for none beyond the team's */
+      inboxes: number | null;
+      /** @description Domains the pod may hold; null for none beyond the team's */
+      domains: number | null;
+      /** @description Emails (recipients) the pod's mail may be accepted for per UTC day; null for none beyond the team's quota */
+      daily_sends: number | null;
+      /** @description Emails (recipients) the pod's mail may be accepted for per quota period (the billing period on a monthly plan); null for none beyond the team's quota */
+      period_sends: number | null;
+    };
+    CreatePodRequest: {
+      name: string;
+      /** @description Your own id for the tenant (letters, digits and . _ : @ -, not shaped like a UUID). A create with the client_id of a live pod returns that pod (200) and changes nothing. */
+      client_id?: string;
+      limits?: {
+        /** @description Live inboxes the pod may hold; null for none beyond the team's */
+        inboxes?: number | null;
+        /** @description Domains the pod may hold; null for none beyond the team's */
+        domains?: number | null;
+        /** @description Emails (recipients) the pod's mail may be accepted for per UTC day; null for none beyond the team's quota */
+        daily_sends?: number | null;
+        /** @description Emails (recipients) the pod's mail may be accepted for per quota period (the billing period on a monthly plan); null for none beyond the team's quota */
+        period_sends?: number | null;
+      };
+    };
+    UpdatePodRequest: {
+      name?: string;
+      limits?: {
+        /** @description Live inboxes the pod may hold; null for none beyond the team's */
+        inboxes?: number | null;
+        /** @description Domains the pod may hold; null for none beyond the team's */
+        domains?: number | null;
+        /** @description Emails (recipients) the pod's mail may be accepted for per UTC day; null for none beyond the team's quota */
+        daily_sends?: number | null;
+        /** @description Emails (recipients) the pod's mail may be accepted for per quota period (the billing period on a monthly plan); null for none beyond the team's quota */
+        period_sends?: number | null;
+      };
+      /**
+       * @description suspended stops the pod's new mail (403 pod_suspended); its mail still arrives and its keys still authenticate. A suspension the platform set is lifted only by the platform.
+       * @enum {string}
+       */
+      status?: "active" | "suspended";
+    };
+    PodUsage: {
+      /** @enum {string} */
+      object: "pod_usage";
+      /** Format: uuid */
+      pod_id: string;
+      inboxes: {
+        count: number;
+        limit: number | null;
+      };
+      domains: {
+        count: number;
+        limit: number | null;
+      };
+      period: {
+        start: string;
+        accepted: number;
+        limit: number | null;
+      };
+      today: {
+        day: string;
+        accepted: number;
+        limit: number | null;
+      };
+      /** @description The last 35 UTC days with any activity, oldest first */
+      days: {
+        day: string;
+        accepted: number;
+        sent: number;
+        delivered: number;
+        bounced: number;
+        hard_bounced: number;
+        complained: number;
+        received: number;
+      }[];
+      deliverability: {
+        /** @enum {string} */
+        status: "ok" | "warning" | "paused";
+        bounce_rate: number;
+        complaint_rate: number;
+      };
+    };
     UsageResponse: {
       /** @enum {string} */
       object: "usage";
@@ -7273,10 +7851,17 @@ export interface components {
       signature: string | null;
       /** @description BillionSend extension: from this time the inbox takes and sends no mail */
       deactivate_at: string | null;
+      /** @description BillionSend extension: whether the inbox's mail is searchable by meaning (mode=semantic or hybrid on the thread search) */
+      semantic_search: boolean;
       /** @description Held messages not yet released */
       quarantined: number;
       /** @description Drafts waiting for a person */
       pending_approval: number;
+      /**
+       * Format: uuid
+       * @description BillionSend extension: the pod (docs: Pods) the inbox belongs to; null for the team's own
+       */
+      pod_id: string | null;
     };
     CreateInboxRequest: {
       /** @description An address on one of your verified domains; it needs receiving on unless forwarding is true. BillionSend extension: omitted, the inbox gets an address on the shared inbox domain (no DNS), named by username or random, unless domain_id names one of your domains. */
@@ -7302,6 +7887,11 @@ export interface components {
       /** @description BillionSend extension: a lifetime counted from now, "1h" to "365d"; omitted or null, the inbox never expires. A shared-domain inbox left unused for 90 days (no mail in or out, no API calls on it) is deleted either way. */
       expires_in?: string | null;
       safety?: components["schemas"]["InboxSafetyPatch"];
+      /**
+       * Format: uuid
+       * @description BillionSend extension: create the inbox in this pod. It may be on one of the pod's domains, one of the team's own domains or the team's shared subdomain, never on another pod's domain. A key created in a pod creates inboxes in its own pod only.
+       */
+      pod_id?: string;
     };
     /** @description BillionSend extension: safety rules over the kind's defaults */
     InboxSafetyPatch: {
@@ -7351,6 +7941,11 @@ export interface components {
         shared: boolean;
         expires_at: string | null;
         deactivate_at: string | null;
+        /**
+         * Format: uuid
+         * @description BillionSend extension: the pod (docs: Pods) the inbox belongs to; null for the team's own
+         */
+        pod_id: string | null;
       }[];
     };
     UpdateInboxRequest: {
@@ -7363,6 +7958,8 @@ export interface components {
       signature?: string | null;
       /** @description BillionSend extension: an ISO 8601 time from which the inbox takes no mail (senders get 550 5.2.1) and sends none (403 inbox_deactivated); a past time stops it at once, null resumes it. What it holds stays readable. Changing it, to stop, postpone or resume, needs the owner, admin or developer role or a full access team key. */
       deactivate_at?: string | null;
+      /** @description BillionSend extension: true makes the inbox's mail searchable by meaning (GET /inboxes/{inbox_id}/threads/search with mode=semantic or hybrid): the text of each message (subject, sender, the start of the body, attachment names and text) is sent to an embedding model on Amazon Bedrock and the vectors are kept in the search store; false stops that and deletes the inbox's vectors. Off by default. Needs the owner, admin or developer role or a full access team key. */
+      semantic_search?: boolean;
     };
     RemoveInboxResponse: {
       /** @enum {string} */
@@ -7412,6 +8009,47 @@ export interface components {
         | "archive"
         | "move_to_trash"
       )[];
+    };
+    InboxIdentity: {
+      /** @enum {string} */
+      object: "inbox_identity";
+      /** @description Whether this inbox may sign in to apps as itself */
+      enabled: boolean;
+      /** @description The apps (client ids) it may sign in to; empty means any app */
+      allowed_clients: string[];
+    };
+    UpdateInboxIdentityResponse: {
+      /** @enum {string} */
+      object: "inbox_identity";
+      /** Format: uuid */
+      id: string;
+      enabled: boolean;
+    };
+    UpdateInboxIdentityRequest: {
+      /** @description Turn signing in to apps on or off */
+      enabled?: boolean;
+      /** @description The client ids (https addresses the apps control) the inbox may sign in to, at most 20; replaces the list, empty allows any app */
+      allowed_clients?: string[];
+    };
+    AuthorizeInboxIdentityResponse: {
+      /** @enum {string} */
+      object: "inbox_identity_authorization";
+      /** Format: uuid */
+      sign_in_id: string;
+      /** @enum {string} */
+      status: "approved";
+      client_id: string;
+      /** @description The host of the client id: the app being signed in to */
+      app_host: string;
+      /** @description Where the browser that started the sign-in is sent next */
+      redirect_host: string;
+      scope: string[];
+    };
+    AuthorizeInboxIdentityRequest: {
+      /** @description The auth_token the waiting page of the sign-in showed, read from your own browser session */
+      auth_token: string;
+      /** @description The app you mean to sign in to: it must be the one the sign-in was started for */
+      client_id: string;
     };
     InboxSafety: {
       /** @enum {string} */
@@ -7580,6 +8218,8 @@ export interface components {
          * @description The thread's best-matching email
          */
         matched_email_id: string | null;
+        /** @description BillionSend extension, only for mode semantic and hybrid, whose results are ordered by it: the cosine similarity (0 to 1) of the best-matching email for semantic, the fused rank score for hybrid. Not comparable between the two modes. */
+        score?: number;
         /** @description Fragments with **match** markers; only keys that matched; {} without query, or when only the text or an attachment name matched */
         highlights: {
           subject?: string[];
@@ -8156,6 +8796,223 @@ export interface components {
        */
       mode?: "inline" | "attachment";
     };
+    Calendar: {
+      /** @enum {string} */
+      object: "calendar";
+      inbox_id: string;
+      /** @description The IANA time zone events take when they name none */
+      timezone: string;
+      event_count: number;
+      /** @description Also the ETag header; send it as If-Match to change the calendar only if it is unchanged */
+      etag: string;
+      created_at: string | null;
+      updated_at: string | null;
+    };
+    UpdateCalendarRequest: {
+      /** @description An IANA time zone name */
+      timezone?: string;
+    };
+    ListCalendarEventsResponse: {
+      events: components["schemas"]["CalendarEventItem"][];
+      count: number;
+      next_page_token: string | null;
+    };
+    CalendarEventItem: {
+      /** @description An event's UUID, or `<series UUID>_<slot>` for one date of a series */
+      event_id: string;
+      /** @enum {string} */
+      kind: "single" | "series" | "instance";
+      series_id: string | null;
+      /** @description Where the series' rule put this date, before any edit */
+      original_start: string | null;
+      original_start_at: string | null;
+      /** @description True once the date has a row of its own (edited or answered) */
+      is_exception: boolean;
+      title: string;
+      location: string | null;
+      /** @enum {string} */
+      status: "confirmed" | "tentative" | "cancelled";
+      all_day: boolean;
+      /** @description Wall clock in `timezone`: YYYY-MM-DDTHH:mm:ss, or YYYY-MM-DD for an all-day event */
+      start: string;
+      /** @description The same; an all-day event's is its last day, inclusive */
+      end: string;
+      timezone: string;
+      /** @description The UTC instant of `start` */
+      start_at: string;
+      /** @description The UTC instant the event ends (an all-day event: the midnight after its last day) */
+      end_at: string;
+      recurrence: {
+        rule: string;
+        exdates: string[];
+      } | null;
+      attendee_count: number;
+      organizer_email: string | null;
+      /**
+       * @description api: this inbox organizes it. email: it came from an invitation the inbox received
+       * @enum {string}
+       */
+      source: "api" | "email";
+      /** @description The received email an `email` event came from */
+      origin_email_id: string | null;
+      uid: string;
+      sequence: number;
+      /**
+       * @description The inbox's own answer, for an invitation it can answer; null otherwise
+       * @enum {string|null}
+       */
+      response_status: "needs_action" | "accepted" | "declined" | "tentative" | null;
+      etag: string;
+      created_at: string;
+      updated_at: string;
+    };
+    CalendarEvent: {
+      /** @description An event's UUID, or `<series UUID>_<slot>` for one date of a series */
+      event_id: string;
+      /** @enum {string} */
+      kind: "single" | "series" | "instance";
+      series_id: string | null;
+      /** @description Where the series' rule put this date, before any edit */
+      original_start: string | null;
+      original_start_at: string | null;
+      /** @description True once the date has a row of its own (edited or answered) */
+      is_exception: boolean;
+      title: string;
+      location: string | null;
+      /** @enum {string} */
+      status: "confirmed" | "tentative" | "cancelled";
+      all_day: boolean;
+      /** @description Wall clock in `timezone`: YYYY-MM-DDTHH:mm:ss, or YYYY-MM-DD for an all-day event */
+      start: string;
+      /** @description The same; an all-day event's is its last day, inclusive */
+      end: string;
+      timezone: string;
+      /** @description The UTC instant of `start` */
+      start_at: string;
+      /** @description The UTC instant the event ends (an all-day event: the midnight after its last day) */
+      end_at: string;
+      recurrence: {
+        rule: string;
+        exdates: string[];
+      } | null;
+      attendee_count: number;
+      organizer_email: string | null;
+      /**
+       * @description api: this inbox organizes it. email: it came from an invitation the inbox received
+       * @enum {string}
+       */
+      source: "api" | "email";
+      /** @description The received email an `email` event came from */
+      origin_email_id: string | null;
+      uid: string;
+      sequence: number;
+      /**
+       * @description The inbox's own answer, for an invitation it can answer; null otherwise
+       * @enum {string|null}
+       */
+      response_status: "needs_action" | "accepted" | "declined" | "tentative" | null;
+      etag: string;
+      created_at: string;
+      updated_at: string;
+      description: string | null;
+      metadata: {
+        [key: string]: unknown;
+      };
+      attendees: components["schemas"]["CalendarAttendee"][];
+    };
+    CalendarAttendee: {
+      email: string;
+      name: string | null;
+      /** @enum {string} */
+      role: "required" | "optional";
+      /** @enum {string} */
+      status: "needs_action" | "accepted" | "declined" | "tentative";
+      comment: string | null;
+      responded_at: string | null;
+      /** @description The invitation mail this person was sent: pending, sent, held (the inbox's rules kept it as a draft for a person) or failed (error says why); null when none was asked for */
+      invitation: {
+        /** @enum {string} */
+        status: "pending" | "sent" | "held" | "failed";
+        sequence: number;
+        error: string | null;
+      } | null;
+    };
+    CreateCalendarEventRequest: {
+      title: string;
+      description?: string | null;
+      location?: string | null;
+      /** @description Your own context, at most 16 KB as JSON; it comes back in every webhook */
+      metadata?: {
+        [key: string]: unknown;
+      };
+      attendees?: {
+        email: string;
+        name?: string | null;
+        /** @enum {string} */
+        role?: "required" | "optional";
+      }[];
+      /** @description Email invitations (or the update) to the attendees: one mail each, through the inbox's own send rules. Off unless asked */
+      send_invites?: boolean;
+      /** @enum {string} */
+      status?: "confirmed" | "tentative";
+      all_day?: boolean;
+      start: string;
+      end: string;
+      /** @description Defaults to the calendar's */
+      timezone?: string;
+      recurrence?: {
+        /** @description An RFC 5545 RRULE: FREQ DAILY, WEEKLY, MONTHLY or YEARLY with INTERVAL, COUNT or UNTIL, BYDAY, BYMONTHDAY, BYMONTH, BYSETPOS and WKST */
+        rule: string;
+        /** @description Dates the rule produces that do not happen, in the form of `start` */
+        exdates?: string[];
+      };
+      /** @description Makes a retry safe: the same client_id and body returns the first event */
+      client_id?: string;
+    };
+    UpdateCalendarEventRequest: {
+      title?: string;
+      description?: string | null;
+      location?: string | null;
+      /** @description Your own context, at most 16 KB as JSON; it comes back in every webhook */
+      metadata?: {
+        [key: string]: unknown;
+      };
+      attendees?: {
+        email: string;
+        name?: string | null;
+        /** @enum {string} */
+        role?: "required" | "optional";
+      }[];
+      /** @description Email invitations (or the update) to the attendees: one mail each, through the inbox's own send rules. Off unless asked */
+      send_invites?: boolean;
+      /** @enum {string} */
+      status?: "confirmed" | "tentative" | "cancelled";
+      all_day?: boolean;
+      start?: string;
+      end?: string;
+      timezone?: string;
+      /** @description null makes a series a one-off event */
+      recurrence?: {
+        /** @description An RFC 5545 RRULE: FREQ DAILY, WEEKLY, MONTHLY or YEARLY with INTERVAL, COUNT or UNTIL, BYDAY, BYMONTHDAY, BYMONTH, BYSETPOS and WKST */
+        rule: string;
+        /** @description Dates the rule produces that do not happen, in the form of `start` */
+        exdates?: string[];
+      } | null;
+    };
+    DeleteCalendarEventResponse:
+      | {
+          /** @enum {boolean} */
+          deleted: true;
+          event_id: string;
+        }
+      | components["schemas"]["CalendarEvent"];
+    RespondToCalendarEventRequest: {
+      /** @enum {string} */
+      status: "accepted" | "declined" | "tentative";
+      comment?: string | null;
+      /** @description Email the answer to the organizer (default true) */
+      send_reply?: boolean;
+    };
     AgentSignupResponse: {
       /** @enum {string} */
       object: "agent_signup";
@@ -8261,7 +9118,7 @@ export interface components {
       payments: {
         id: string;
         /** @enum {string} */
-        kind: "plan" | "invoice";
+        kind: "plan" | "invoice" | "topup";
         /** @enum {string} */
         status: "challenged" | "paid" | "activated" | "refunded" | "failed" | "expired";
         amount_cents: number;
@@ -8308,6 +9165,80 @@ export interface components {
        * @default true
        */
       cancel?: boolean;
+    };
+    AgentWallet: {
+      /** @enum {string} */
+      object: "agent_wallet";
+      /** @description The wallet that owns the account, lowercase */
+      address: string;
+      /** @enum {string} */
+      currency: "usd";
+      /** @description What is left to spend, in millionths of a US dollar (1,000,000 = $1.00) */
+      balance_micros: number;
+      /** @description Everything ever credited, in millionths of a dollar */
+      topped_up_micros: number;
+      /** @description Payments received that Stripe has not finished verifying; they are credited when it has */
+      pending_topups: {
+        id: string;
+        amount_cents: number;
+        created_at: string;
+      }[];
+      /** @description What the balance pays for, once the Free allowance is used */
+      prices: {
+        /** @enum {string} */
+        item: "send" | "inbox" | "receive" | "verify";
+        /** @enum {string} */
+        per: "recipient" | "inbox" | "message" | "address";
+        /** @description Millionths of a US dollar for one unit */
+        price_micros: number;
+      }[];
+      /** @description What the account gets without paying: used before the balance is */
+      free_allowance: {
+        emails_per_day: number;
+        received_per_day: number;
+        inboxes: number;
+      };
+      /** @description The most the balance can buy: sends and received messages in a UTC day (the Free ones included), and inboxes held in all */
+      limits: {
+        emails_per_day: number;
+        received_per_day: number;
+        inboxes: number;
+      };
+      /** @description The amounts a top-up may be, in US dollars */
+      topup_amounts: number[];
+      ledger: {
+        id: string;
+        /** @enum {string} */
+        kind: "topup" | "charge" | "refund";
+        item: string;
+        units: number;
+        /** @description Signed: credits are positive, charges negative */
+        amount_micros: number;
+        balance_after_micros: number;
+        created_at: string;
+      }[];
+    };
+    AgentWalletTopup: {
+      /** @enum {string} */
+      object: "agent_wallet_topup";
+      /**
+       * @description `processing`: the payment was received and Stripe is still verifying the transaction; the balance is credited then
+       * @enum {string}
+       */
+      status: "credited" | "processing";
+      payment_id: string;
+      /** @description The account's key, shown once: on a wallet's first top-up, or when `new_key` asked for one */
+      api_key: string | null;
+      wallet: components["schemas"]["AgentWallet"] & (Record<string, never> | null);
+    };
+    AgentWalletTopupRequest: {
+      /** @description How much to put on the balance, in whole US dollars, before tax: 5, 10, 20, 50. The payment asked for is this plus tax, worked out by Stripe Tax from the address the request came from; the balance is credited this amount */
+      amount: number;
+      /**
+       * @description A wallet that already has an account is given a new key only when it asks for one; a first top-up always returns the account's key
+       * @default false
+       */
+      new_key?: boolean;
     };
     SendEmailResponse: {
       /** Format: uuid */
@@ -8793,6 +9724,8 @@ export interface components {
       score_version: number;
       /** @description Each sending domain's own standing over the trailing 7 days (BillionSend extension). guardrail_status is the team as a whole */
       domains: components["schemas"]["DomainDeliverability"][];
+      /** @description Each pod with mail in the trailing 7 days, its own standing (BillionSend extension); empty for a team without pods */
+      pods: components["schemas"]["PodDeliverability"][];
     };
     DomainDeliverability: {
       /**
@@ -8831,6 +9764,30 @@ export interface components {
       recent_complaint_rate: number;
       /** @description 1 minus the rate over its pause line, on the metric nearer to its line (recent rates): 1 with no events, 0 at the line, negative past it */
       pause_margin: number;
+    };
+    PodDeliverability: {
+      /** Format: uuid */
+      pod_id: string;
+      name: string;
+      client_id: string | null;
+      /**
+       * @description The pod's own standing, judged on its own mail with the team's windows and lines. paused refuses the pod's new mail (403 pod_sending_paused) while the team's other pods keep sending
+       * @enum {string}
+       */
+      status: "ok" | "warning" | "paused";
+      /** @description Emails the pod sent in the window */
+      emails_sent: number;
+      hard_bounce_rate: number;
+      complaint_rate: number;
+      hard_bounces: number;
+      complaints: number;
+      delivered: number;
+      window_days: number;
+      /**
+       * @description status, or insufficient while the window holds fewer than 100 sends and no line has fired
+       * @enum {string}
+       */
+      tier: "ok" | "warning" | "paused" | "insufficient";
     };
     ListEmailsResponse: {
       /** @enum {string} */
@@ -8991,6 +9948,11 @@ export type GetSuppressionResponse = components["schemas"]["GetSuppressionRespon
 export type ListUnsubscribesResponse = components["schemas"]["ListUnsubscribesResponse"];
 export type UnsubscribeResponse = components["schemas"]["UnsubscribeResponse"];
 export type CreateUnsubscribeRequest = components["schemas"]["CreateUnsubscribeRequest"];
+export type TemplateAiDraft = components["schemas"]["TemplateAiDraft"];
+export type TemplateAiUsage = components["schemas"]["TemplateAiUsage"];
+export type TemplateAiDraftRequest = components["schemas"]["TemplateAiDraftRequest"];
+export type TemplateAiReview = components["schemas"]["TemplateAiReview"];
+export type TemplateAiReviewRequest = components["schemas"]["TemplateAiReviewRequest"];
 export type TemplateIdResponse = components["schemas"]["TemplateIdResponse"];
 export type CreateTemplateRequest = components["schemas"]["CreateTemplateRequest"];
 export type TemplateVariableInput = components["schemas"]["TemplateVariableInput"];
@@ -9041,6 +10003,11 @@ export type ListVerificationsResponse = components["schemas"]["ListVerifications
 export type VerificationRun = components["schemas"]["VerificationRun"];
 export type Brand = components["schemas"]["Brand"];
 export type UpdateBrandRequest = components["schemas"]["UpdateBrandRequest"];
+export type Pod = components["schemas"]["Pod"];
+export type PodLimits = components["schemas"]["PodLimits"];
+export type CreatePodRequest = components["schemas"]["CreatePodRequest"];
+export type UpdatePodRequest = components["schemas"]["UpdatePodRequest"];
+export type PodUsage = components["schemas"]["PodUsage"];
 export type UsageResponse = components["schemas"]["UsageResponse"];
 export type Billing = components["schemas"]["Billing"];
 export type ListPlansResponse = components["schemas"]["ListPlansResponse"];
@@ -9091,6 +10058,11 @@ export type RemoveInboxResponse = components["schemas"]["RemoveInboxResponse"];
 export type InboxAgent = components["schemas"]["InboxAgent"];
 export type UpdateInboxAgentResponse = components["schemas"]["UpdateInboxAgentResponse"];
 export type UpdateInboxAgentRequest = components["schemas"]["UpdateInboxAgentRequest"];
+export type InboxIdentity = components["schemas"]["InboxIdentity"];
+export type UpdateInboxIdentityResponse = components["schemas"]["UpdateInboxIdentityResponse"];
+export type UpdateInboxIdentityRequest = components["schemas"]["UpdateInboxIdentityRequest"];
+export type AuthorizeInboxIdentityResponse = components["schemas"]["AuthorizeInboxIdentityResponse"];
+export type AuthorizeInboxIdentityRequest = components["schemas"]["AuthorizeInboxIdentityRequest"];
 export type InboxSafety = components["schemas"]["InboxSafety"];
 export type ListInboxForwardAddressesResponse = components["schemas"]["ListInboxForwardAddressesResponse"];
 export type InboxForwardAddress = components["schemas"]["InboxForwardAddress"];
@@ -9133,6 +10105,16 @@ export type DeleteInboxDraftResponse = components["schemas"]["DeleteInboxDraftRe
 export type ReceivedEmailSendResponse = components["schemas"]["ReceivedEmailSendResponse"];
 export type ReceivedEmailReplyRequest = components["schemas"]["ReceivedEmailReplyRequest"];
 export type ReceivedEmailForwardRequest = components["schemas"]["ReceivedEmailForwardRequest"];
+export type Calendar = components["schemas"]["Calendar"];
+export type UpdateCalendarRequest = components["schemas"]["UpdateCalendarRequest"];
+export type ListCalendarEventsResponse = components["schemas"]["ListCalendarEventsResponse"];
+export type CalendarEventItem = components["schemas"]["CalendarEventItem"];
+export type CalendarEvent = components["schemas"]["CalendarEvent"];
+export type CalendarAttendee = components["schemas"]["CalendarAttendee"];
+export type CreateCalendarEventRequest = components["schemas"]["CreateCalendarEventRequest"];
+export type UpdateCalendarEventRequest = components["schemas"]["UpdateCalendarEventRequest"];
+export type DeleteCalendarEventResponse = components["schemas"]["DeleteCalendarEventResponse"];
+export type RespondToCalendarEventRequest = components["schemas"]["RespondToCalendarEventRequest"];
 export type AgentSignupResponse = components["schemas"]["AgentSignupResponse"];
 export type AgentSignupRequest = components["schemas"]["AgentSignupRequest"];
 export type AgentAccountStatus = components["schemas"]["AgentAccountStatus"];
@@ -9142,6 +10124,9 @@ export type AgentPaymentProcessing = components["schemas"]["AgentPaymentProcessi
 export type AgentPlanRequest = components["schemas"]["AgentPlanRequest"];
 export type AgentPlanCancel = components["schemas"]["AgentPlanCancel"];
 export type AgentPlanCancelRequest = components["schemas"]["AgentPlanCancelRequest"];
+export type AgentWallet = components["schemas"]["AgentWallet"];
+export type AgentWalletTopup = components["schemas"]["AgentWalletTopup"];
+export type AgentWalletTopupRequest = components["schemas"]["AgentWalletTopupRequest"];
 export type SendEmailResponse = components["schemas"]["SendEmailResponse"];
 export type SendEmailRequest = components["schemas"]["SendEmailRequest"];
 export type BatchEmailResponse = components["schemas"]["BatchEmailResponse"];
@@ -9164,6 +10149,7 @@ export type GetEmailResponse = components["schemas"]["GetEmailResponse"];
 export type EmailInsightsResponse = components["schemas"]["EmailInsightsResponse"];
 export type DeliverabilityResponse = components["schemas"]["DeliverabilityResponse"];
 export type DomainDeliverability = components["schemas"]["DomainDeliverability"];
+export type PodDeliverability = components["schemas"]["PodDeliverability"];
 export type ListEmailsResponse = components["schemas"]["ListEmailsResponse"];
 export type RemoveEmailResponse = components["schemas"]["RemoveEmailResponse"];
 export type HeaderRequestId = components["headers"]["RequestId"];
@@ -13986,6 +14972,8 @@ export interface operations {
         after?: string;
         /** @description Cursor: id of the first item of the current page; returns the previous page; same rule as after. */
         before?: string;
+        /** @description BillionSend extension: only the objects of this pod (a pod's key sees its own alone) */
+        pod_id?: string;
       };
       header?: never;
       path?: never;
@@ -14936,6 +15924,8 @@ export interface operations {
         after?: string;
         /** @description Cursor: id of the first item of the current page; returns the previous page; same rule as after. */
         before?: string;
+        /** @description BillionSend extension: only the objects of this pod (a pod's key sees its own alone) */
+        pod_id?: string;
       };
       header?: never;
       path?: never;
@@ -15032,6 +16022,16 @@ export interface operations {
       };
       /** @description Restricted API key: a sending_access key, an inbox-scoped key, or a domain_id outside the calling key's domain; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
       403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The pod named in pod_id does not exist */
+      404: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
           [name: string]: unknown;
@@ -15217,6 +16217,8 @@ export interface operations {
         after?: string;
         /** @description Cursor: id of the first item of the current page; returns the previous page; same rule as after. */
         before?: string;
+        /** @description BillionSend extension: only the objects of this pod (a pod's key sees its own alone) */
+        pod_id?: string;
       };
       header?: never;
       path?: never;
@@ -16542,6 +17544,160 @@ export interface operations {
         };
       };
       /** @description Validation error, or a domain_id that is not one of your domains */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "templates.ai.draft": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TemplateAiDraftRequest"];
+      };
+    };
+    responses: {
+      /** @description The draft */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TemplateAiDraft"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The prompt, the url or the page was not usable */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The day's AI editor budget is spent (ai_editor_daily_cap), or the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The model's answer was unusable (ai_invalid_output); nothing was counted */
+      502: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The AI editor is unavailable (ai_unavailable); nothing was counted */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "templates.ai.review": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TemplateAiReviewRequest"];
+      };
+    };
+    responses: {
+      /** @description The findings */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TemplateAiReview"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The email is too large */
       422: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -19514,6 +20670,462 @@ export interface operations {
       };
     };
   };
+  "pods.list": {
+    parameters: {
+      query?: {
+        limit?: number;
+        after?: string;
+        before?: string;
+        /** @description Only the pod with this client_id */
+        client_id?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Pods */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            object: "list";
+            has_more: boolean;
+            data: components["schemas"]["Pod"][];
+          };
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Pagination cursor not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "pods.create": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreatePodRequest"];
+      };
+    };
+    responses: {
+      /** @description The live pod with this client_id, unchanged */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Pod"];
+        };
+      };
+      /** @description Pod created */
+      201: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Pod"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The plan has no pods (Free), or a restricted API key; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "pods.get": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The pod's id, or its client_id */
+        pod_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Pod */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Pod"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "pods.delete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The pod's id, or its client_id */
+        pod_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Pod deleted; its contents are removed in the background */
+      202: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            object: "pod";
+            /** Format: uuid */
+            id: string;
+            /** @enum {boolean} */
+            deleted: true;
+          };
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Something still holds one of its domains */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "pods.update": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The pod's id, or its client_id */
+        pod_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdatePodRequest"];
+      };
+    };
+    responses: {
+      /** @description Pod updated */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Pod"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The platform suspended this pod; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "pods.usage.get": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The pod's id, or its client_id */
+        pod_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Pod usage */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PodUsage"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   "usage.get": {
     parameters: {
       query?: never;
@@ -19726,7 +21338,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Restricted API key, a role without billing access, or upgrades held; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
+      /** @description Restricted API key, a role without billing access, upgrades held, or dedicated IPs still held on a move to a plan that does not sell them; refused to a sending-only key, a key held to one domain, a key held to one inbox (restricted_api_key) */
       403: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -21837,6 +23449,8 @@ export interface operations {
         before?: string;
         /** @description BillionSend extension: agent or human inboxes only */
         kind?: "agent" | "human";
+        /** @description BillionSend extension: only the inboxes of this pod */
+        pod_id?: string;
       };
       header?: never;
       path?: never;
@@ -22173,7 +23787,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Restricted API key: refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      /** @description Role too low to shorten the expiry, change deactivate_at or switch semantic_search; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
       403: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -22360,6 +23974,242 @@ export interface operations {
         };
       };
       /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.identity.get": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The identity settings */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InboxIdentity"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.identity.update": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateInboxIdentityRequest"];
+      };
+    };
+    responses: {
+      /** @description Saved */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UpdateInboxIdentityResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.identity.authorize": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AuthorizeInboxIdentityRequest"];
+      };
+    };
+    responses: {
+      /** @description The sign-in is approved */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuthorizeInboxIdentityResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox may not sign in; refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found, or no sign-in is waiting for this token */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Another app, another inbox's approval, or expired */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description A daily limit, or the rate limit (rate_limit_exceeded, with Retry-After) */
       429: {
         headers: {
           /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
@@ -23294,8 +25144,10 @@ export interface operations {
         read?: boolean;
         /** @description BillionSend extension: true includes held messages (owner views; a full access key that is not inbox-scoped) */
         include_quarantined?: boolean;
-        /** @description Words that must each appear as a whole word in the subject, sender, recipients, text of a received email, its attachment names or its PDF, Word and Excel attachments; "a phrase"; -word excludes. At most 256 characters and 32 words. */
+        /** @description Words that must each appear as a whole word in the subject, sender, recipients, text of a received email, its attachment names or its PDF, Word and Excel attachments; "a phrase"; -word excludes. At most 256 characters and 32 words. With mode semantic it is a sentence describing what to find, with no required words; with mode hybrid its words are matched as in text mode and also read by meaning. */
         query?: string;
+        /** @description BillionSend extension: text (default; every word must match), semantic (by meaning: the nearest emails of the inbox, whatever their words) or hybrid (both, merged by reciprocal rank fusion). semantic and hybrid need `query` and the inbox's semantic_search switched on (PATCH /inboxes/{inbox_id}); their results are ordered by relevance, carry a `score`, and have no next page (`after` and `before` are refused). */
+        mode?: string;
         /** @description Comma-separated words of the sender's address or name (at most 20) */
         from?: string;
         /** @description Comma-separated words of a recipient (at most 20) */
@@ -23340,7 +25192,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description include_quarantined from an inbox-scoped key; refused to a sending-only key (restricted_api_key) */
+      /** @description include_quarantined from an inbox-scoped key, or semantic_search_disabled: mode semantic or hybrid on an inbox that has not switched semantic_search on; refused to a sending-only key (restricted_api_key) */
       403: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -23360,7 +25212,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Validation error */
+      /** @description Validation error, or after / before with mode semantic or hybrid */
       422: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -23370,7 +25222,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      /** @description More than 60 semantic or hybrid searches a minute from the team, or the rate limit (rate_limit_exceeded, with Retry-After) */
       429: {
         headers: {
           /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
@@ -25768,6 +27620,888 @@ export interface operations {
       };
     };
   };
+  "inboxes.calendar.get": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The calendar */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Calendar"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox or the event does not exist */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.calendar.update": {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description The etag you read: apply the change only if the resource still has it (412 otherwise) */
+        "If-Match"?: string;
+      };
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["UpdateCalendarRequest"];
+      };
+    };
+    responses: {
+      /** @description The calendar */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Calendar"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox or the event does not exist */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description If-Match no longer matches: the resource changed since that etag was read */
+      412: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.calendar.listEvents": {
+    parameters: {
+      query?: {
+        /** @description 1 to 100, default 50 */
+        limit?: number;
+        /** @description The next_page_token of the page before */
+        page_token?: string;
+      };
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description A page of events */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListCalendarEventsResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox or the event does not exist */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.calendar.createEvent": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CreateCalendarEventRequest"];
+      };
+    };
+    responses: {
+      /** @description The event the same client_id made before */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CalendarEvent"];
+        };
+      };
+      /** @description The event was created */
+      201: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CalendarEvent"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox or the event does not exist */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description A conflict: the calendar is full, the event has started or ended, or the answer does not fit it */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.calendar.getAgenda": {
+    parameters: {
+      query?: {
+        /** @description Dates that end after this ISO 8601 instant. Default: now */
+        after?: string;
+        /** @description Dates that start before this ISO 8601 instant. Default: 90 days after `after`; at most 366 days apart */
+        before?: string;
+        /** @description 1 to 100, default 50 */
+        limit?: number;
+        /** @description The next_page_token of the page before */
+        page_token?: string;
+      };
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description A page of dates */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListCalendarEventsResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox or the event does not exist */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.calendar.getEvent": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+        /** @description An event's UUID, or `<series UUID>_<slot>` for one date of a recurring event */
+        event_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The event */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CalendarEvent"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox or the event does not exist */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.calendar.deleteEvent": {
+    parameters: {
+      query?: {
+        /** @description true: email a cancellation to the attendees */
+        send_invites?: string;
+      };
+      header?: {
+        /** @description The etag you read: apply the change only if the resource still has it (412 otherwise) */
+        "If-Match"?: string;
+      };
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+        /** @description An event's UUID, or `<series UUID>_<slot>` for one date of a recurring event */
+        event_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Deleted, or the series with the date cancelled */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeleteCalendarEventResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox or the event does not exist */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description A conflict: the calendar is full, the event has started or ended, or the answer does not fit it */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description If-Match no longer matches: the resource changed since that etag was read */
+      412: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.calendar.updateEvent": {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description The etag you read: apply the change only if the resource still has it (412 otherwise) */
+        "If-Match"?: string;
+      };
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+        /** @description An event's UUID, or `<series UUID>_<slot>` for one date of a recurring event */
+        event_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UpdateCalendarEventRequest"];
+      };
+    };
+    responses: {
+      /** @description The event */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CalendarEvent"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox or the event does not exist */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description A conflict: the calendar is full, the event has started or ended, or the answer does not fit it */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description If-Match no longer matches: the resource changed since that etag was read */
+      412: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.calendar.listEventInstances": {
+    parameters: {
+      query?: {
+        /** @description An ISO 8601 instant. Default: now */
+        after?: string;
+        /** @description An ISO 8601 instant. Default: 90 days after `after`; at most 366 days apart */
+        before?: string;
+        /** @description 1 to 100, default 50 */
+        limit?: number;
+      };
+      header?: never;
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+        /** @description An event's UUID, or `<series UUID>_<slot>` for one date of a recurring event */
+        event_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The dates */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ListCalendarEventsResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox or the event does not exist */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "inboxes.calendar.respondToEvent": {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description The etag you read: apply the change only if the resource still has it (412 otherwise) */
+        "If-Match"?: string;
+      };
+      path: {
+        /** @description The inbox ID or its email address, such as support@example.com */
+        inbox_id: string;
+        /** @description An event's UUID, or `<series UUID>_<slot>` for one date of a recurring event */
+        event_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RespondToCalendarEventRequest"];
+      };
+    };
+    responses: {
+      /** @description The event with the answer */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CalendarEvent"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The inbox or the event does not exist */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description A conflict: the calendar is full, the event has started or ended, or the answer does not fit it */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description If-Match no longer matches: the resource changed since that etag was read */
+      412: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
   "agent.signup": {
     parameters: {
       query?: never;
@@ -25925,7 +28659,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description The account is already claimed */
+      /** @description The account is already claimed, or a wallet opened it and has no claim link */
       409: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -26055,7 +28789,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Payment required: the body and `WWW-Authenticate: Payment` header carry the challenge to pay; repeat the request with the credential in `Payment-Authorization` */
+      /** @description Payment required: the `WWW-Authenticate: Payment` header (MPP) and the `PAYMENT-REQUIRED` header (x402) carry the challenge to pay; repeat the request with the credential in `Payment-Authorization` (MPP) or `PAYMENT-SIGNATURE` (x402) */
       402: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -26158,7 +28892,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Payment required: the body and `WWW-Authenticate: Payment` header carry the challenge to pay; repeat the request with the credential in `Payment-Authorization` */
+      /** @description Payment required: the `WWW-Authenticate: Payment` header (MPP) and the `PAYMENT-REQUIRED` header (x402) carry the challenge to pay; repeat the request with the credential in `Payment-Authorization` (MPP) or `PAYMENT-SIGNATURE` (x402) */
       402: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -26280,6 +29014,154 @@ export interface operations {
         headers: {
           /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
           "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Payments are not available on this instance */
+      503: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "agent.wallet.get": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The wallet */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentWallet"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Restricted API key: refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The account was not opened by a wallet */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "agent.wallet.topup": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AgentWalletTopupRequest"];
+      };
+    };
+    responses: {
+      /** @description The balance was credited */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentWalletTopup"];
+        };
+      };
+      /** @description The payment was received and is being verified; read `GET /agent/wallet` in a moment */
+      202: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AgentWalletTopup"];
+        };
+      };
+      /** @description Payment required: the `PAYMENT-REQUIRED` header carries the x402 challenge; repeat the request with the signed payment in `PAYMENT-SIGNATURE` */
+      402: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description This payment credential was already used */
+      409: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description The payment credential is not a signed x402 payment, or an MPP credential was sent (only x402 names a wallet), or the address the request came from could not be placed for tax (`tax_location_unknown`); nothing is charged */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Too many top-up challenges, or too many new wallets, from this address */
+      429: {
+        headers: {
           "X-Request-Id": components["headers"]["RequestId"];
           [name: string]: unknown;
         };

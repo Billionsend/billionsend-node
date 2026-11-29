@@ -86,5 +86,26 @@ export const README_BLOCKS: ReadmeBlock[] = [
     status: "not-run",
     why: "creates a real account and a real inbox and mails a human; only offline",
   },
+  {
+    start: "const bs = new BillionSend();",
+    status: "not-run",
+    why: "pays with a crypto wallet: it needs a signed x402 payment, which no test account has",
+  },
+  {
+    start: 'const pod = await bs.pods.create({ name: "Acme Inc.", client_id: "customer_12345" });',
+    status: "not-run",
+    why: "pods are part of the paid plans; the company account's resources are off limits. Covered offline: test/coverage.test.ts",
+  },
+  {
+    start: 'const event = await bs.inboxes.calendar.createEvent("support@acme.dev", {',
+    status: "not-run",
+    why: "needs an inbox the account does not have to spare. Covered offline: test/coverage.test.ts",
+  },
+  {
+    start:
+      'const draft = await bs.templates.ai.draft({ prompt: "A welcome email for new customers of a bike shop" });',
+    status: "not-run",
+    why: "each call spends the account's daily AI editor budget. Covered offline: test/coverage.test.ts",
+  },
   { start: "const bs = new BillionSend({", status: "live", test: "a client with every option set" },
 ];

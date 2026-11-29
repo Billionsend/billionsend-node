@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 (2026-11-29)
+
+The OpenAPI snapshot follows the document the API now publishes (266 operations, up from 243). Nothing was removed.
+
+- New `pods` resource for tenants of a platform: `create`, `list` (and `listAll`, with the `client_id` filter), `get`, `update`, `delete` and `usage.get`. `pod_id` is accepted by `domains.create`, `domains.claims.create`, `apiKeys.create`, `webhooks.create` and `inboxes.create`, and `domains.list`, `apiKeys.list`, `webhooks.list` and `inboxes.list` filter by it; `Inbox`, domain and webhook answers carry `pod_id`. `DeliverabilityResponse` carries `pods`.
+- New `agent.wallet` for an account a crypto wallet opened: `get` and `topup`. `topup` takes no API key; the first answer is a `402` whose `PAYMENT-REQUIRED` response header is the x402 challenge, and the signed payment goes back in the `PAYMENT-SIGNATURE` request header.
+- New `templates.ai`: `draft` (from a prompt or a page, or a rewrite of the selected blocks) and `review`.
+- New `inboxes.calendar` (ten operations: `get`, `update`, `listEvents`, `createEvent`, `getAgenda`, `getEvent`, `updateEvent`, `deleteEvent`, `listEventInstances`, `respondToEvent`) and `inboxes.identity` (`get`, `update`, `authorize`: the inbox signing in to another app). The calendar's writes take `ifMatch`, sent as `If-Match`; the new `ConditionalRequestOptions` type is exported.
+- `inboxes.threads.search` takes `mode` (`text`, `semantic` or `hybrid`); `Inbox` and `UpdateInboxRequest` carry `semantic_search`.
+- README: sections for the agent wallet, pods, the calendar, the AI editor and semantic search, and the test addresses.
+
 ## 0.5.0 (2026-11-29)
 
 The OpenAPI snapshot follows the document the API now publishes (243 operations, up from 193). Nothing was removed.

@@ -20,6 +20,8 @@ export async function readmeExamples(
   saved: string | undefined,
   csvText: string,
   domainId: string,
+  signed: string,
+  eventId: string,
 ) {
   const bs = new BillionSend("bs_...");
 
@@ -115,6 +117,38 @@ export async function readmeExamples(
     const agent = new BillionSend(signup.data.api_key);
     console.log(agent.baseUrl, signup.data.inbox.email_address);
   }
+
+  const first = await bs.agent.wallet.topup({ amount: 5 });
+  console.log(first.headers?.["payment-required"]);
+  const paid = await bs.agent.wallet.topup({ amount: 5 }, { headers: { "PAYMENT-SIGNATURE": signed } });
+  if (paid.data?.api_key) {
+    const agent = new BillionSend(paid.data.api_key);
+    const wallet = await agent.agent.wallet.get();
+    console.log(wallet.data);
+  }
+
+  const pod = await bs.pods.create({ name: "Acme Inc.", client_id: "customer_12345" });
+  if (pod.error) throw pod.error;
+  await bs.apiKeys.create({ name: "acme", pod_id: pod.data.id });
+  await bs.inboxes.create({ username: "support", pod_id: pod.data.id });
+  await bs.pods.usage.get("customer_12345");
+
+  await bs.inboxes.calendar.createEvent("support@acme.dev", {
+    title: "Onboarding call",
+    start: "2026-12-10T15:00:00",
+    end: "2026-12-10T15:30:00",
+    timezone: "Europe/Paris",
+    attendees: [{ email: "ana@example.com" }],
+  });
+  await bs.inboxes.calendar.getAgenda("support@acme.dev", {
+    after: "2026-12-10T00:00:00Z",
+    before: "2026-12-17T00:00:00Z",
+  });
+  await bs.inboxes.calendar.respondToEvent("support@acme.dev", eventId, { status: "accepted" });
+
+  await bs.templates.ai.draft({ prompt: "A welcome email for new customers of a bike shop" });
+  await bs.templates.ai.review({ subject: "Welcome", html: "<p>Hi {{{FIRST_NAME}}}</p>" });
+  await bs.inboxes.threads.search("support@acme.dev", { query: "refund for a late parcel", mode: "hybrid" });
 
   for await (const contact of bs.contacts.listAll({ limit: 100 })) console.log(contact.email);
 

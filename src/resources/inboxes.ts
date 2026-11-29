@@ -1,6 +1,6 @@
 import type { IdempotentRequestOptions, RequestOptions, Result, StreamConnection } from "../core.js";
 import { paginate } from "../pagination.js";
-import { idempotent, Resource } from "../resource.js";
+import { type ConditionalRequestOptions, idempotent, Resource } from "../resource.js";
 import { type Connect, EventStream, type EventStreamOptions } from "../sse.js";
 import type { ListItem, QueryParams, RequestBody } from "../types.js";
 
@@ -589,6 +589,172 @@ export class InboxEvents extends Resource {
   }
 }
 
+export class InboxIdentity extends Resource {
+  /** `GET /inboxes/{inbox_id}/identity`: whether the inbox may sign in to other apps, and its limits. */
+  get(inboxId: string, options?: RequestOptions) {
+    return this.core.request("get", "/inboxes/{inbox_id}/identity", {
+      path: { inbox_id: inboxId },
+      options,
+    });
+  }
+
+  /** `PATCH /inboxes/{inbox_id}/identity` */
+  update(
+    inboxId: string,
+    payload: RequestBody<"/inboxes/{inbox_id}/identity", "patch">,
+    options?: RequestOptions,
+  ) {
+    return this.core.request("patch", "/inboxes/{inbox_id}/identity", {
+      path: { inbox_id: inboxId },
+      body: payload,
+      options,
+    });
+  }
+
+  /** `POST /inboxes/{inbox_id}/identity/authorize`: the inbox approves one sign-in to an app. */
+  authorize(
+    inboxId: string,
+    payload: RequestBody<"/inboxes/{inbox_id}/identity/authorize", "post">,
+    options?: RequestOptions,
+  ) {
+    return this.core.request("post", "/inboxes/{inbox_id}/identity/authorize", {
+      path: { inbox_id: inboxId },
+      body: payload,
+      options,
+    });
+  }
+}
+
+export class InboxCalendar extends Resource {
+  /** `GET /inboxes/{inbox_id}/calendar` */
+  get(inboxId: string, options?: RequestOptions) {
+    return this.core.request("get", "/inboxes/{inbox_id}/calendar", {
+      path: { inbox_id: inboxId },
+      options,
+    });
+  }
+
+  /** `PATCH /inboxes/{inbox_id}/calendar`: `ifMatch` is the etag you read. */
+  update(
+    inboxId: string,
+    payload?: RequestBody<"/inboxes/{inbox_id}/calendar", "patch">,
+    options?: ConditionalRequestOptions,
+  ) {
+    return this.core.request("patch", "/inboxes/{inbox_id}/calendar", {
+      path: { inbox_id: inboxId },
+      body: payload,
+      headers: { "if-match": options?.ifMatch },
+      options,
+    });
+  }
+
+  /** `GET /inboxes/{inbox_id}/calendar/events`: continue with `next_page_token` as `page_token`. */
+  listEvents(
+    inboxId: string,
+    params?: QueryParams<"/inboxes/{inbox_id}/calendar/events", "get">,
+    options?: RequestOptions,
+  ) {
+    return this.core.request("get", "/inboxes/{inbox_id}/calendar/events", {
+      path: { inbox_id: inboxId },
+      query: params,
+      options,
+    });
+  }
+
+  /** `POST /inboxes/{inbox_id}/calendar/events`: answers `201`, or `200` for a repeat of the same event. */
+  createEvent(
+    inboxId: string,
+    payload: RequestBody<"/inboxes/{inbox_id}/calendar/events", "post">,
+    options?: RequestOptions,
+  ) {
+    return this.core.request("post", "/inboxes/{inbox_id}/calendar/events", {
+      path: { inbox_id: inboxId },
+      body: payload,
+      options,
+    });
+  }
+
+  /** `GET /inboxes/{inbox_id}/calendar/agenda`: the occurrences between `after` and `before`, recurring events expanded. */
+  getAgenda(
+    inboxId: string,
+    params?: QueryParams<"/inboxes/{inbox_id}/calendar/agenda", "get">,
+    options?: RequestOptions,
+  ) {
+    return this.core.request("get", "/inboxes/{inbox_id}/calendar/agenda", {
+      path: { inbox_id: inboxId },
+      query: params,
+      options,
+    });
+  }
+
+  /** `GET /inboxes/{inbox_id}/calendar/events/{event_id}` */
+  getEvent(inboxId: string, eventId: string, options?: RequestOptions) {
+    return this.core.request("get", "/inboxes/{inbox_id}/calendar/events/{event_id}", {
+      path: { inbox_id: inboxId, event_id: eventId },
+      options,
+    });
+  }
+
+  /** `PATCH /inboxes/{inbox_id}/calendar/events/{event_id}`: `ifMatch` is the etag you read. */
+  updateEvent(
+    inboxId: string,
+    eventId: string,
+    payload: RequestBody<"/inboxes/{inbox_id}/calendar/events/{event_id}", "patch">,
+    options?: ConditionalRequestOptions,
+  ) {
+    return this.core.request("patch", "/inboxes/{inbox_id}/calendar/events/{event_id}", {
+      path: { inbox_id: inboxId, event_id: eventId },
+      body: payload,
+      headers: { "if-match": options?.ifMatch },
+      options,
+    });
+  }
+
+  /** `DELETE /inboxes/{inbox_id}/calendar/events/{event_id}`: `send_invites` tells the attendees; `ifMatch` is the etag you read. */
+  deleteEvent(
+    inboxId: string,
+    eventId: string,
+    params?: QueryParams<"/inboxes/{inbox_id}/calendar/events/{event_id}", "delete">,
+    options?: ConditionalRequestOptions,
+  ) {
+    return this.core.request("delete", "/inboxes/{inbox_id}/calendar/events/{event_id}", {
+      path: { inbox_id: inboxId, event_id: eventId },
+      query: params,
+      headers: { "if-match": options?.ifMatch },
+      options,
+    });
+  }
+
+  /** `GET /inboxes/{inbox_id}/calendar/events/{event_id}/instances`: the dates of a recurring event. */
+  listEventInstances(
+    inboxId: string,
+    eventId: string,
+    params?: QueryParams<"/inboxes/{inbox_id}/calendar/events/{event_id}/instances", "get">,
+    options?: RequestOptions,
+  ) {
+    return this.core.request("get", "/inboxes/{inbox_id}/calendar/events/{event_id}/instances", {
+      path: { inbox_id: inboxId, event_id: eventId },
+      query: params,
+      options,
+    });
+  }
+
+  /** `POST /inboxes/{inbox_id}/calendar/events/{event_id}/respond`: accept, decline or answer tentatively; `ifMatch` is the etag you read. */
+  respondToEvent(
+    inboxId: string,
+    eventId: string,
+    payload: RequestBody<"/inboxes/{inbox_id}/calendar/events/{event_id}/respond", "post">,
+    options?: ConditionalRequestOptions,
+  ) {
+    return this.core.request("post", "/inboxes/{inbox_id}/calendar/events/{event_id}/respond", {
+      path: { inbox_id: inboxId, event_id: eventId },
+      body: payload,
+      headers: { "if-match": options?.ifMatch },
+      options,
+    });
+  }
+}
+
 export class Inboxes extends Resource {
   readonly agent: InboxAgentSettings = new InboxAgentSettings(this.core);
   readonly safety: InboxSafety = new InboxSafety(this.core);
@@ -602,6 +768,8 @@ export class Inboxes extends Resource {
   readonly codes: InboxCodes = new InboxCodes(this.core);
   readonly drafts: InboxDrafts = new InboxDrafts(this.core);
   readonly events: InboxEvents = new InboxEvents(this.core);
+  readonly identity: InboxIdentity = new InboxIdentity(this.core);
+  readonly calendar: InboxCalendar = new InboxCalendar(this.core);
 
   /** `POST /inboxes` */
   create(payload: RequestBody<"/inboxes", "post">, options?: RequestOptions) {
