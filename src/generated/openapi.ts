@@ -28542,7 +28542,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description The account is already claimed, or a wallet opened it and has no claim link */
+      /** @description The account is already claimed, or it has no claim link */
       409: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
