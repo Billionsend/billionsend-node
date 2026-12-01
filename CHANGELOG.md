@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 (2026-12-01)
+
+The OpenAPI snapshot follows the published document: the `409` of `POST /agent/claim-email` now reads "The account is already claimed, or it has no claim link", and the generated types' comment with it. No method changed.
+
 ## 0.7.0 (2026-12-01)
 
 The OpenAPI snapshot follows the document the API now publishes (264 operations, down from 266).
