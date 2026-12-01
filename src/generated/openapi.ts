@@ -3529,7 +3529,7 @@ export interface paths {
     put?: never;
     /**
      * Buy a plan
-     * @description BillionSend extension, for an unclaimed account. Buys the plan at the price `GET /agent/billing` lists plus tax (Stripe Tax, worked out from the address the request came from; the challenge asks for the total); once it is applied the account takes the plan's limits and sends from its shared-domain inbox, with no checkout page and no person (a stablecoin payment needs no one at all). The plan is billed by invoice: each period's invoice is due 7 days after it opens, and `POST /agent/billing/invoice` pays it. Overage is off, so sending stops at the plan's included volume. The payment is a machine payment: without a credential the answer is HTTP 402 with two challenges for the same amount, a `WWW-Authenticate: Payment` header (MPP, https://mpp.dev: a card through Stripe's Link wallet, or a stablecoin) and a `PAYMENT-REQUIRED` header (x402, https://x402.org: USDC on Base). Pay either and repeat the request with the credential: for MPP in the `Payment-Authorization` header, for x402 in the `PAYMENT-SIGNATURE` header (the `Authorization` header stays your API key); an x402 payment is answered with `PAYMENT-RESPONSE`, the settlement. A card payment needs a person to approve it in the Link wallet; a stablecoin payment needs no one (Stripe opens it to US accounts, outside New York, and by request elsewhere).
+     * @description BillionSend extension, for an unclaimed account. Buys the plan at the price `GET /agent/billing` lists plus tax (Stripe Tax, worked out from the address the request came from; the challenge asks for the total); once it is applied the account takes the plan's limits and sends from its shared-domain inbox, with no checkout page. The plan is billed by invoice: each period's invoice is due 7 days after it opens, and `POST /agent/billing/invoice` pays it. Overage is off, so sending stops at the plan's included volume. The payment is a machine payment (MPP, https://mpp.dev): without a credential the answer is HTTP 402 with the challenge to pay in the `WWW-Authenticate: Payment` header. Pay it and repeat the request with the credential in the `Payment-Authorization` header (the `Authorization` header stays your API key). The challenge names the payment methods it takes.
      */
     post: operations["agent.billing.subscribe"];
     delete?: never;
@@ -3549,7 +3549,7 @@ export interface paths {
     put?: never;
     /**
      * Pay the invoice that is due
-     * @description BillionSend extension, for an unclaimed account. Pays the oldest open invoice of the plan (`payment_due` in `GET /agent/billing`) for exactly what it still owes. An invoice left unpaid 3 days past its due date cancels the plan. The payment is a machine payment: without a credential the answer is HTTP 402 with two challenges for the same amount, a `WWW-Authenticate: Payment` header (MPP, https://mpp.dev: a card through Stripe's Link wallet, or a stablecoin) and a `PAYMENT-REQUIRED` header (x402, https://x402.org: USDC on Base). Pay either and repeat the request with the credential: for MPP in the `Payment-Authorization` header, for x402 in the `PAYMENT-SIGNATURE` header (the `Authorization` header stays your API key); an x402 payment is answered with `PAYMENT-RESPONSE`, the settlement. A card payment needs a person to approve it in the Link wallet; a stablecoin payment needs no one (Stripe opens it to US accounts, outside New York, and by request elsewhere).
+     * @description BillionSend extension, for an unclaimed account. Pays the oldest open invoice of the plan (`payment_due` in `GET /agent/billing`) for exactly what it still owes. An invoice left unpaid 3 days past its due date cancels the plan. The payment is a machine payment (MPP, https://mpp.dev): without a credential the answer is HTTP 402 with the challenge to pay in the `WWW-Authenticate: Payment` header. Pay it and repeat the request with the credential in the `Payment-Authorization` header (the `Authorization` header stays your API key). The challenge names the payment methods it takes.
      */
     post: operations["agent.billing.payInvoice"];
     delete?: never;
@@ -3572,46 +3572,6 @@ export interface paths {
      * @description BillionSend extension, for an unclaimed account. Ends the plan when the period already paid for ends; nothing is refunded and nothing stops before then. `cancel: false` takes it back.
      */
     post: operations["agent.billing.cancel"];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/agent/wallet": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /**
-     * Get the wallet's balance and what it pays for
-     * @description BillionSend extension, for an account a wallet opened. The balance, what it pays for and at what price, the Free allowance used first, the top-ups Stripe is still verifying and the latest ledger rows.
-     */
-    get: operations["agent.wallet.get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/agent/wallet/topup": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /**
-     * Put money on a wallet's balance
-     * @description BillionSend extension, no API key needed: the wallet that pays is the account. Without a payment the answer is HTTP 402 with an x402 challenge (`PAYMENT-REQUIRED`) for the amount plus tax (Stripe Tax, from the address the request came from; 422 `tax_location_unknown` when it cannot be placed, and nothing is charged); pay it (USDC on Base) and repeat the same request with the signed payment in the `PAYMENT-SIGNATURE` header. The wallet's first top-up opens its account, an unclaimed one with no contact and no claim link, and returns its key; a later top-up of the same wallet finds the same account. The balance is credited the amount before tax, once Stripe has verified the transaction; it pays for what the account uses past the Free allowance (see `prices`: sends, received messages, inboxes and verified addresses), does not expire and is not refunded; mail that bounced or was refused after it was sent is not given back.
-     */
-    post: operations["agent.wallet.topup"];
     delete?: never;
     options?: never;
     head?: never;
@@ -9166,80 +9126,6 @@ export interface components {
        */
       cancel?: boolean;
     };
-    AgentWallet: {
-      /** @enum {string} */
-      object: "agent_wallet";
-      /** @description The wallet that owns the account, lowercase */
-      address: string;
-      /** @enum {string} */
-      currency: "usd";
-      /** @description What is left to spend, in millionths of a US dollar (1,000,000 = $1.00) */
-      balance_micros: number;
-      /** @description Everything ever credited, in millionths of a dollar */
-      topped_up_micros: number;
-      /** @description Payments received that Stripe has not finished verifying; they are credited when it has */
-      pending_topups: {
-        id: string;
-        amount_cents: number;
-        created_at: string;
-      }[];
-      /** @description What the balance pays for, once the Free allowance is used */
-      prices: {
-        /** @enum {string} */
-        item: "send" | "inbox" | "receive" | "verify";
-        /** @enum {string} */
-        per: "recipient" | "inbox" | "message" | "address";
-        /** @description Millionths of a US dollar for one unit */
-        price_micros: number;
-      }[];
-      /** @description What the account gets without paying: used before the balance is */
-      free_allowance: {
-        emails_per_day: number;
-        received_per_day: number;
-        inboxes: number;
-      };
-      /** @description The most the balance can buy: sends and received messages in a UTC day (the Free ones included), and inboxes held in all */
-      limits: {
-        emails_per_day: number;
-        received_per_day: number;
-        inboxes: number;
-      };
-      /** @description The amounts a top-up may be, in US dollars */
-      topup_amounts: number[];
-      ledger: {
-        id: string;
-        /** @enum {string} */
-        kind: "topup" | "charge" | "refund";
-        item: string;
-        units: number;
-        /** @description Signed: credits are positive, charges negative */
-        amount_micros: number;
-        balance_after_micros: number;
-        created_at: string;
-      }[];
-    };
-    AgentWalletTopup: {
-      /** @enum {string} */
-      object: "agent_wallet_topup";
-      /**
-       * @description `processing`: the payment was received and Stripe is still verifying the transaction; the balance is credited then
-       * @enum {string}
-       */
-      status: "credited" | "processing";
-      payment_id: string;
-      /** @description The account's key, shown once: on a wallet's first top-up, or when `new_key` asked for one */
-      api_key: string | null;
-      wallet: components["schemas"]["AgentWallet"] & (Record<string, never> | null);
-    };
-    AgentWalletTopupRequest: {
-      /** @description How much to put on the balance, in whole US dollars, before tax: 5, 10, 20, 50. The payment asked for is this plus tax, worked out by Stripe Tax from the address the request came from; the balance is credited this amount */
-      amount: number;
-      /**
-       * @description A wallet that already has an account is given a new key only when it asks for one; a first top-up always returns the account's key
-       * @default false
-       */
-      new_key?: boolean;
-    };
     SendEmailResponse: {
       /** Format: uuid */
       id: string;
@@ -10124,9 +10010,6 @@ export type AgentPaymentProcessing = components["schemas"]["AgentPaymentProcessi
 export type AgentPlanRequest = components["schemas"]["AgentPlanRequest"];
 export type AgentPlanCancel = components["schemas"]["AgentPlanCancel"];
 export type AgentPlanCancelRequest = components["schemas"]["AgentPlanCancelRequest"];
-export type AgentWallet = components["schemas"]["AgentWallet"];
-export type AgentWalletTopup = components["schemas"]["AgentWalletTopup"];
-export type AgentWalletTopupRequest = components["schemas"]["AgentWalletTopupRequest"];
 export type SendEmailResponse = components["schemas"]["SendEmailResponse"];
 export type SendEmailRequest = components["schemas"]["SendEmailRequest"];
 export type BatchEmailResponse = components["schemas"]["BatchEmailResponse"];
@@ -28789,7 +28672,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Payment required: the `WWW-Authenticate: Payment` header (MPP) and the `PAYMENT-REQUIRED` header (x402) carry the challenge to pay; repeat the request with the credential in `Payment-Authorization` (MPP) or `PAYMENT-SIGNATURE` (x402) */
+      /** @description Payment required: the `WWW-Authenticate: Payment` header (MPP) carries the challenge to pay; repeat the request with the credential in `Payment-Authorization` */
       402: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -28892,7 +28775,7 @@ export interface operations {
           "application/json": components["schemas"]["ErrorResponse"];
         };
       };
-      /** @description Payment required: the `WWW-Authenticate: Payment` header (MPP) and the `PAYMENT-REQUIRED` header (x402) carry the challenge to pay; repeat the request with the credential in `Payment-Authorization` (MPP) or `PAYMENT-SIGNATURE` (x402) */
+      /** @description Payment required: the `WWW-Authenticate: Payment` header (MPP) carries the challenge to pay; repeat the request with the credential in `Payment-Authorization` */
       402: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -29014,154 +28897,6 @@ export interface operations {
         headers: {
           /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
           "Retry-After"?: number;
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-      /** @description Payments are not available on this instance */
-      503: {
-        headers: {
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  "agent.wallet.get": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description The wallet */
-      200: {
-        headers: {
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AgentWallet"];
-        };
-      };
-      /** @description Missing, malformed, unknown or revoked API key */
-      401: {
-        headers: {
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-      /** @description Restricted API key: refused to a sending-only key, a key held to one inbox (restricted_api_key) */
-      403: {
-        headers: {
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-      /** @description The account was not opened by a wallet */
-      409: {
-        headers: {
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
-      429: {
-        headers: {
-          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
-          "Retry-After"?: number;
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-    };
-  };
-  "agent.wallet.topup": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["AgentWalletTopupRequest"];
-      };
-    };
-    responses: {
-      /** @description The balance was credited */
-      200: {
-        headers: {
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AgentWalletTopup"];
-        };
-      };
-      /** @description The payment was received and is being verified; read `GET /agent/wallet` in a moment */
-      202: {
-        headers: {
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AgentWalletTopup"];
-        };
-      };
-      /** @description Payment required: the `PAYMENT-REQUIRED` header carries the x402 challenge; repeat the request with the signed payment in `PAYMENT-SIGNATURE` */
-      402: {
-        headers: {
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-      /** @description This payment credential was already used */
-      409: {
-        headers: {
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-      /** @description The payment credential is not a signed x402 payment, or an MPP credential was sent (only x402 names a wallet), or the address the request came from could not be placed for tax (`tax_location_unknown`); nothing is charged */
-      422: {
-        headers: {
-          "X-Request-Id": components["headers"]["RequestId"];
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorResponse"];
-        };
-      };
-      /** @description Too many top-up challenges, or too many new wallets, from this address */
-      429: {
-        headers: {
           "X-Request-Id": components["headers"]["RequestId"];
           [name: string]: unknown;
         };

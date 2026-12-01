@@ -87,11 +87,6 @@ export const README_BLOCKS: ReadmeBlock[] = [
     why: "creates a real account and a real inbox and mails a human; only offline",
   },
   {
-    start: "const bs = new BillionSend();",
-    status: "not-run",
-    why: "pays with a crypto wallet: it needs a signed x402 payment, which no test account has",
-  },
-  {
     start: 'const pod = await bs.pods.create({ name: "Acme Inc.", client_id: "customer_12345" });',
     status: "not-run",
     why: "pods are part of the paid plans; the company account's resources are off limits. Covered offline: test/coverage.test.ts",

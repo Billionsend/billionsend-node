@@ -244,26 +244,6 @@ if (signup.data) {
 }
 ```
 
-## Agent wallet
-
-An agent pays for what it uses from its own crypto wallet, with no sign-up form: `agent.wallet.topup` needs no API key. The first answer is `402` with an [x402](https://x402.org) challenge in the `PAYMENT-REQUIRED` response header; sign it with your x402 client and repeat the request with the signed payment in the `PAYMENT-SIGNATURE` header. The first top-up of a wallet opens its account and returns its key once.
-
-```ts
-const bs = new BillionSend();
-
-const first = await bs.agent.wallet.topup({ amount: 5 }); // whole US dollars: 5, 10, 20 or 50
-// first.error is the 402; the challenge is in first.headers?.["payment-required"]
-const paid = await bs.agent.wallet.topup(
-  { amount: 5 },
-  { headers: { "PAYMENT-SIGNATURE": signed } }, // what your x402 client made of the challenge
-);
-
-if (paid.data?.api_key) {
-  const agent = new BillionSend(paid.data.api_key); // returned once, by the wallet's first top-up
-  const wallet = await agent.agent.wallet.get(); // the balance, what it pays for, the Free allowance used first
-}
-```
-
 ## Pods
 
 A platform that gives its own customers email creates one pod per customer: its inboxes, domains, webhooks and keys are isolated from every other pod's. `client_id` is your id for the tenant, and a repeat create with it answers the live pod.
@@ -356,7 +336,7 @@ Every method takes a last `options` argument with `signal`, `headers`, `timeoutM
 | `logs` | list, get |
 | `oauthGrants` | list, revoke |
 | `inboxes` | create, list, get, update, delete, send, `agent` (get, update), `safety`, `labels`, `threads` (list, get, update, delete, search, assign, `labels`, `emails`: list, get, reply, forward), `quarantine` (list, release), `codes` (latest), `drafts` (create, list, get, update, delete, send, reject), `forwardAddresses` (list, create, sendConfirmation, delete), `filters` (set), `webhook` (set), `messages` (import), `events` (stream, streamInbox), `identity` (get, update, authorize), `calendar` (get, update, listEvents, createEvent, getAgenda, getEvent, updateEvent, deleteEvent, listEventInstances, respondToEvent) |
-| `agent` | signup, status, claimEmail, `billing` (get, subscribe, payInvoice, cancel), `wallet` (get, topup) |
+| `agent` | signup, status, claimEmail, `billing` (get, subscribe, payInvoice, cancel) |
 | `billing` | get, `plans` (list), `plan` (change), `overage` (set), `addons` (set), `subscription` (cancel, resume), `portal` (create), `invoices` (list, listAll) |
 | `team` | get, update, `members` (list, update, remove), `invitations` (list, create, revoke, sendAgain) |
 | `notifications` | get, `preferences` (set), `addresses` (add, sendAgain, remove) |

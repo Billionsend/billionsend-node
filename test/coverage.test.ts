@@ -363,15 +363,13 @@ const CALLS: Record<string, Call> = {
     bs.inboxes.threads.assign(ID, ID2, sampleBody("PUT /inboxes/{inbox_id}/threads/{thread_id}/assignee")),
   "POST /inboxes/{inbox_id}/messages/import": (bs) => bs.inboxes.messages.import(ID, RFC822, IMPORT_PARAMS),
 
-  // Pods, wallet, AI editor, identity, calendar
+  // Pods, AI editor, identity, calendar
   "POST /pods": (bs) => bs.pods.create(sampleBody("POST /pods")),
   "GET /pods": (bs) => bs.pods.list({ limit: 5, client_id: "customer-7" }),
   "GET /pods/{pod_id}": (bs) => bs.pods.get(ID),
   "PATCH /pods/{pod_id}": (bs) => bs.pods.update(ID, sampleBody("PATCH /pods/{pod_id}")),
   "DELETE /pods/{pod_id}": (bs) => bs.pods.delete(ID),
   "GET /pods/{pod_id}/usage": (bs) => bs.pods.usage.get(ID),
-  "GET /agent/wallet": (bs) => bs.agent.wallet.get(),
-  "POST /agent/wallet/topup": (bs) => bs.agent.wallet.topup(sampleBody("POST /agent/wallet/topup")),
   "POST /templates/ai/draft": (bs) => bs.templates.ai.draft(sampleBody("POST /templates/ai/draft")),
   "POST /templates/ai/review": (bs) => bs.templates.ai.review(sampleBody("POST /templates/ai/review")),
   "GET /inboxes/{inbox_id}/identity": (bs) => bs.inboxes.identity.get(ID),

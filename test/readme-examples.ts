@@ -20,7 +20,6 @@ export async function readmeExamples(
   saved: string | undefined,
   csvText: string,
   domainId: string,
-  signed: string,
   eventId: string,
 ) {
   const bs = new BillionSend("bs_...");
@@ -116,15 +115,6 @@ export async function readmeExamples(
   if (signup.data) {
     const agent = new BillionSend(signup.data.api_key);
     console.log(agent.baseUrl, signup.data.inbox.email_address);
-  }
-
-  const first = await bs.agent.wallet.topup({ amount: 5 });
-  console.log(first.headers?.["payment-required"]);
-  const paid = await bs.agent.wallet.topup({ amount: 5 }, { headers: { "PAYMENT-SIGNATURE": signed } });
-  if (paid.data?.api_key) {
-    const agent = new BillionSend(paid.data.api_key);
-    const wallet = await agent.agent.wallet.get();
-    console.log(wallet.data);
   }
 
   const pod = await bs.pods.create({ name: "Acme Inc.", client_id: "customer_12345" });
