@@ -2,7 +2,7 @@
 
 The official Node.js and TypeScript client for the [BillionSend](https://billionsend.com) email API: send email, run inboxes for people and agents, stream inbox events, verify webhooks, and manage domains, contacts and broadcasts.
 
-- A method for each of the 243 operations of the BillionSend API, typed from a snapshot of its OpenAPI document (see [API coverage](#api-coverage)).
+- A method for each of the 266 operations of the BillionSend API, typed from a snapshot of its OpenAPI document (see [API coverage](#api-coverage)).
 - Results as `{ data, error, headers }`: methods never throw. Errors are classes you can tell apart with `instanceof`.
 - Safe sends: every send carries an `Idempotency-Key`, so retries after a timeout never send twice.
 - Async iterators for every list and for live inbox events, with automatic resume.
@@ -323,12 +323,12 @@ Every method takes a last `options` argument with `signal`, `headers`, `timeoutM
 | `contacts` | create, list, get, update, delete, preferences link, `unreachable` (remove), `batch` (create, get, remove), `imports` (create, list, get), `topics` (list, update), `segments` (list, add, remove) |
 | `audiences.contacts` | contacts addressed through an audience: create, get, update, delete |
 | `contactProperties`, `segments`, `topics` | create, list, get, update, delete (segment contacts under `segments.contacts`) |
-| `broadcasts` | create, list, get, update, delete, send, duplicate, cancel, pause, resume, unschedule, test, recipients, clickedLinks |
+| `broadcasts` | create, list, get, update, delete, send, estimate, duplicate, cancel, pause, resume, unschedule, test, recipients, clickedLinks |
 | `broadcastGroups` | create, list, get, update, remove, send, cancel (one message from several sending domains) |
 | `templates` | create, list, get, update, delete, publish, duplicate, `versions` (restore), `ai` (draft, review) |
 | `webhooks` | create, list, get, update, delete, rotateSigningSecret, test, `events` (list, get, replay, `attempts.list`) |
 | `suppressions` | create, list, get, delete, `batch` add / remove; an entry is one address or a whole domain (`kind`, `domain`, `removable`; `email` is `null` on a domain entry) |
-| `unsubscribes` | create, list |
+| `unsubscribes` | create, list, resubscribe |
 | `verifications` | availability, estimate, create, list, get |
 | `usage`, `deliverability` | get |
 | `events` | custom events: create, list, get, update, remove, send; `inbox` (replay, replayDead) for the inbox event log |

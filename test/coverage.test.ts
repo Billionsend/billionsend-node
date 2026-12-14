@@ -168,6 +168,8 @@ const CALLS: Record<string, Call> = {
   "GET /broadcasts/{id}/recipients": (bs) => bs.broadcasts.recipients(ID, { type: "bounced" }),
   "GET /broadcasts/{id}/clicked-links": (bs) => bs.broadcasts.clickedLinks(ID, { limit: 5 }),
   "POST /broadcasts/{id}/send": (bs) => bs.broadcasts.send(ID, sampleBody("POST /broadcasts/{id}/send")),
+  "POST /broadcasts/{id}/estimate": (bs) =>
+    bs.broadcasts.estimate(ID, sampleBody("POST /broadcasts/{id}/estimate")),
   "POST /broadcasts/{id}/duplicate": (bs) => bs.broadcasts.duplicate(ID),
   "POST /broadcasts/{id}/cancel": (bs) => bs.broadcasts.cancel(ID),
   "POST /broadcast-groups": (bs) => bs.broadcastGroups.create(sampleBody("POST /broadcast-groups")),
@@ -220,6 +222,8 @@ const CALLS: Record<string, Call> = {
   "DELETE /suppressions/{id}": (bs) => bs.suppressions.delete(ID),
   "GET /unsubscribes": (bs) => bs.unsubscribes.list({ domain_id: ID }),
   "POST /unsubscribes": (bs) => bs.unsubscribes.create(sampleBody("POST /unsubscribes")),
+  "POST /unsubscribes/resubscribe": (bs) =>
+    bs.unsubscribes.resubscribe(sampleBody("POST /unsubscribes/resubscribe")),
   "GET /verifications/availability": (bs) => bs.verifications.availability(),
   "POST /verifications/estimate": (bs) =>
     bs.verifications.estimate(sampleBody("POST /verifications/estimate")),

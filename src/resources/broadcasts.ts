@@ -115,6 +115,15 @@ export class Broadcasts extends Resource {
   test(id: string, options?: RequestOptions) {
     return this.core.request("post", "/broadcasts/{id}/test", { path: { id }, options });
   }
+
+  /** `POST /broadcasts/{id}/estimate`: estimates when a draft broadcast would finish without sending. */
+  estimate(id: string, payload?: RequestBody<"/broadcasts/{id}/estimate", "post">, options?: RequestOptions) {
+    return this.core.request("post", "/broadcasts/{id}/estimate", {
+      path: { id },
+      body: payload,
+      options,
+    });
+  }
 }
 
 export class BroadcastGroups extends Resource {

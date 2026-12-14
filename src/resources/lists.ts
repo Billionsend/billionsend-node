@@ -65,6 +65,11 @@ export class Unsubscribes extends Resource {
   ): AsyncGenerator<ListItem<"/unsubscribes">, void, undefined> {
     return paginate((cursor) => this.list({ ...params, ...cursor }, options), params);
   }
+
+  /** `POST /unsubscribes/resubscribe`: sends a domain resubscribe confirmation email when opted out. */
+  resubscribe(payload: RequestBody<"/unsubscribes/resubscribe", "post">, options?: RequestOptions) {
+    return this.core.request("post", "/unsubscribes/resubscribe", { body: payload, options });
+  }
 }
 
 export class Verifications extends Resource {

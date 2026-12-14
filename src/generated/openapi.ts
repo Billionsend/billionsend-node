@@ -560,6 +560,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/broadcasts/{id}/estimate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Estimate a broadcast's send
+     * @description BillionSend extension. Runs every check sending runs and asks the send planner when this draft would finish if sent now (or at `scheduled_at`), and changes nothing: the answer is what `POST /broadcasts/{id}/send` would answer, with the same `finishes_at` and `warning`, and the same refusals (403 sending paused, 422 too large or invalid). `finishes_at` is null when no estimate can be made.
+     */
+    post: operations["broadcasts.estimate"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/broadcasts/{id}/duplicate": {
     parameters: {
       query?: never;
@@ -1277,6 +1297,26 @@ export interface paths {
     put?: never;
     /** Record an unsubscribe */
     post: operations["unsubscribes.create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/unsubscribes/resubscribe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Send a domain resubscribe confirmation email
+     * @description Sends a confirmation email from the specified domain when the address has a domain-level opt-out on it. The email carries a signed link to the domain's hosted unsubscribe page, where only the recipient can press Resubscribe to remove that domain's opt-out row. Team-wide opt-outs, hard bounces, complaints and cross-team suppressions are never bypassed. At most one confirmation email is sent per address and domain every 24 hours.
+     */
+    post: operations["unsubscribes.resubscribe"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4554,7 +4594,7 @@ export interface components {
        * @description Topic id; only contacts subscribed to it receive the broadcast
        */
       topic_id?: string | null;
-      /** @description BillionSend extension: when true (the default), a contact who got 8 or more of your broadcasts and automation emails with no tracked open or click for 120 days (or ever) gets a short "still want these?" email with a confirm link instead of this broadcast, and is left out of later broadcasts if it does not confirm or engage within 14 days. Applies only when the sending domain has open or click tracking on. false sends the content to everyone */
+      /** @description BillionSend extension: when true (the default), a contact who got many of your broadcasts and automation emails with no tracked open or click for a long time (or ever) gets a short "still want these?" email with a confirm link instead of this broadcast, and is left out of later broadcasts if it does not confirm or engage after a while. Applies only when the sending domain has open or click tracking on. false sends the content to everyone */
       dormant_check?: boolean;
       /** @description BillionSend extension: true also sends to contacts marked dormant (they did not answer a "still want these?" email). Default false */
       include_dormant?: boolean;
@@ -4602,6 +4642,7 @@ export interface components {
           | "segment_other_domain"
           | "domain_unverified"
           | "retries_exhausted"
+          | "content_rejected"
           | null;
         /** @description BillionSend extension: when the broadcast failed; null unless status is failed */
         failed_at: string | null;
@@ -4639,6 +4680,7 @@ export interface components {
         | "segment_other_domain"
         | "domain_unverified"
         | "retries_exhausted"
+        | "content_rejected"
         | null;
       /** @description BillionSend extension: when the broadcast failed; null unless status is failed */
       failed_at: string | null;
@@ -4737,7 +4779,7 @@ export interface components {
       preview_text?: string;
       /** Format: uuid */
       topic_id?: string | null;
-      /** @description BillionSend extension: when true (the default), a contact who got 8 or more of your broadcasts and automation emails with no tracked open or click for 120 days (or ever) gets a short "still want these?" email with a confirm link instead of this broadcast, and is left out of later broadcasts if it does not confirm or engage within 14 days. Applies only when the sending domain has open or click tracking on. false sends the content to everyone */
+      /** @description BillionSend extension: when true (the default), a contact who got many of your broadcasts and automation emails with no tracked open or click for a long time (or ever) gets a short "still want these?" email with a confirm link instead of this broadcast, and is left out of later broadcasts if it does not confirm or engage after a while. Applies only when the sending domain has open or click tracking on. false sends the content to everyone */
       dormant_check?: boolean;
       /** @description BillionSend extension: true also sends to contacts marked dormant (they did not answer a "still want these?" email). Default false */
       include_dormant?: boolean;
@@ -4903,6 +4945,7 @@ export interface components {
             | "segment_other_domain"
             | "domain_unverified"
             | "retries_exhausted"
+            | "content_rejected"
             | null;
           sent_count: number;
           total_count: number | null;
@@ -4965,6 +5008,7 @@ export interface components {
           | "segment_other_domain"
           | "domain_unverified"
           | "retries_exhausted"
+          | "content_rejected"
           | null;
         sent_count: number;
         total_count: number | null;
@@ -5457,25 +5501,25 @@ export interface components {
       /** @description BillionSend extension, on GET /domains/{id} only: the broadcast limit this domain's registrable name is under (only broadcasts are limited; API, SMTP and automation mail never are). Read-only. */
       sending_limits?: {
         /**
-         * @description warming: inside the 30-day broadcast warm-up (it starts at the domain's first successful delivery here); limited: past it, but a warning holds g at 1; unlimited: broadcasts are not limited; exempt or trusted: the team is outside the limit
+         * @description warming: inside the broadcast warm-up (it starts at the domain's first successful delivery here); limited: past it, but a warning holds the limit; unlimited: broadcasts are not limited; exempt or trusted: the team is outside the limit
          * @enum {string}
          */
         mode: "warming" | "limited" | "unlimited" | "exempt" | "trusted";
-        /** @description The day of the 30-day warm-up (1 on the first day); 0 before the first delivery */
+        /** @description The day of the warm-up (1 on the first day); 0 before the first delivery */
         warmup_day: number;
         /** @description When the warm-up ends; null before the first delivery */
         warmup_ends_on: string | null;
-        /** @description When the running 24-hour window opened; null while none runs (the next broadcast recipient opens one) */
+        /** @description When the running window opened; null while none runs (the next broadcast recipient opens one) */
         window_started_at: string | null;
-        /** @description Broadcast recipients the window admits: max(200, g x (t + b)); of the window that would open now while none runs; null when unlimited */
+        /** @description Broadcast recipients the window admits, or the window that would open now while none runs; null when unlimited */
         cap: number | null;
         /** @description What the running window has used; null when unlimited */
         used: number | null;
-        /** @description The growth multiplier: 2 while every signal is normal, 1 while a warning holds it */
+        /** @description The growth multiplier: higher while every signal is normal, held down while a warning holds it */
         g: number;
-        /** @description The warnings holding g at 1 */
+        /** @description The warnings holding the growth down */
         g_reasons: ("delivery_warning" | "provider_backoff" | "content_suspicious")[];
-        /** @description Transactional deliveries in the 24 hours before the window opened */
+        /** @description Transactional deliveries before the window opened that count toward it */
         t: number | null;
         /** @description Broadcast deliveries in the previous window */
         b: number | null;
@@ -6199,6 +6243,27 @@ export interface components {
        * @description One of your domains: the address stops receiving marketing mail from it. Omitted or null: from every domain of the team
        */
       domain_id?: string | null;
+    };
+    ResubscribeResponse: {
+      /** @enum {string} */
+      object: "resubscribe_request";
+      /**
+       * @description sent: confirmation email queued; not_unsubscribed: no domain opt-out exists; team_unsubscribed: a whole-team opt-out exists and cannot be undone here; throttled: one confirmation was already sent for this address and domain within the last 24 hours
+       * @enum {string}
+       */
+      status: "sent" | "not_unsubscribed" | "team_unsubscribed" | "throttled";
+    };
+    ResubscribeRequest: {
+      /**
+       * Format: email
+       * @description Recipient email address to send a resubscribe confirmation to
+       */
+      email: string;
+      /**
+       * Format: uuid
+       * @description The verified sending domain the recipient opted out of; confirmation mail is sent from this domain and can only undo this domain's opt-out
+       */
+      domain_id: string;
     };
     TemplateAiDraft: {
       /** @enum {string} */
@@ -9834,6 +9899,8 @@ export type GetSuppressionResponse = components["schemas"]["GetSuppressionRespon
 export type ListUnsubscribesResponse = components["schemas"]["ListUnsubscribesResponse"];
 export type UnsubscribeResponse = components["schemas"]["UnsubscribeResponse"];
 export type CreateUnsubscribeRequest = components["schemas"]["CreateUnsubscribeRequest"];
+export type ResubscribeResponse = components["schemas"]["ResubscribeResponse"];
+export type ResubscribeRequest = components["schemas"]["ResubscribeRequest"];
 export type TemplateAiDraft = components["schemas"]["TemplateAiDraft"];
 export type TemplateAiUsage = components["schemas"]["TemplateAiUsage"];
 export type TemplateAiDraftRequest = components["schemas"]["TemplateAiDraftRequest"];
@@ -13457,6 +13524,95 @@ export interface operations {
         };
       };
       /** @description Validation error, or a broadcast of a broadcast group (grouped_broadcast) */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "broadcasts.estimate": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["SendBroadcastRequest"];
+      };
+    };
+    responses: {
+      /** @description When the broadcast would finish, and a warning when it would wait or be paced */
+      200: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SendBroadcastResponse"];
+        };
+      };
+      /** @description Not a draft */
+      400: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Sending paused, or a From on the shared inbox domain; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error, too large, or a broadcast of a broadcast group (grouped_broadcast) */
       422: {
         headers: {
           "X-Request-Id": components["headers"]["RequestId"];
@@ -17437,6 +17593,83 @@ export interface operations {
         };
       };
       /** @description Over the rate limit (rate_limit_exceeded, with Retry-After) */
+      429: {
+        headers: {
+          /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */
+          "Retry-After"?: number;
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+    };
+  };
+  "unsubscribes.resubscribe": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResubscribeRequest"];
+      };
+    };
+    responses: {
+      /** @description Accepted. status is sent, not_unsubscribed, team_unsubscribed, or throttled. */
+      202: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResubscribeResponse"];
+        };
+      };
+      /** @description Missing, malformed, unknown or revoked API key */
+      401: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description A key held to one domain named another domain, the domain is not verified, or sending is blocked for the team/domain; refused to a sending-only key, a key held to one inbox (restricted_api_key) */
+      403: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Domain not found */
+      404: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Validation error, recipient is suppressed, or unsubscribe signing is not configured */
+      422: {
+        headers: {
+          "X-Request-Id": components["headers"]["RequestId"];
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorResponse"];
+        };
+      };
+      /** @description Sending quota reached, or the rate limit (rate_limit_exceeded, with Retry-After) */
       429: {
         headers: {
           /** @description Seconds until the request may be retried; sent with rate_limit_exceeded */

@@ -629,6 +629,20 @@ describe("webhooks, suppressions, unsubscribes, verifications, usage, deliverabi
     expect(last("POST /unsubscribes").body).toEqual({ email: "ana@example.com", domain_id: ID });
   });
 
+  it("sends a domain resubscribe confirmation request", async () => {
+    mock.reply("POST /unsubscribes/resubscribe", {
+      status: 202,
+      body: { object: "resubscribe_request", status: "sent" },
+    });
+    const res = await bs().unsubscribes.resubscribe({ email: "ana@example.com", domain_id: ID });
+    expect(res.error).toBeNull();
+    expect(res.data).toEqual({ object: "resubscribe_request", status: "sent" });
+    expect(last("POST /unsubscribes/resubscribe").body).toEqual({
+      email: "ana@example.com",
+      domain_id: ID,
+    });
+  });
+
   it("estimates and starts a verification of a segment", async () => {
     await bs().verifications.estimate({ target: { kind: "segment", segment_id: ID } });
     expect(last("POST /verifications/estimate").body).toEqual({
